@@ -1,0 +1,2684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* ── Nixtio-inspired palette ── */
+  --bg:       #0e0e0e;
+  --surface:  #161616;
+  --surface2: #1e1e1e;
+  --surface3: #272727;
+  --border:   #2a2a2a;
+  --border2:  #333333;
+  --text:     #f0f0f0;
+  --text2:    #888888;
+  --text3:    #555555;
+
+  --violet:       #7c3aed;
+  --violet-light: #9d5ff3;
+  --violet-dim:   rgba(124,58,237,0.18);
+  --violet-glow:  rgba(124,58,237,0.35);
+
+  --green:     #4ade80;
+  --green-dim: rgba(74,222,128,0.13);
+  --red:       #f87171;
+  --red-dim:   rgba(248,113,113,0.13);
+  --amber:     #fbbf24;
+  --amber-dim: rgba(251,191,36,0.13);
+  --blue:      #60a5fa;
+  --blue-dim:  rgba(96,165,250,0.13);
+
+  --font: 'Manrope', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --r:  10px;
+  --r2: 16px;
+  --r3: 22px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { height:100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ── VIEW SWITCHING ── */
+#view-tracker { display: flex; flex-direction: column; flex: 1; overflow: hidden; min-height: 0; }
+#view-arch    { display: none; flex: 1; overflow-y: auto; background: var(--bg); }
+#view-arch::-webkit-scrollbar { width: 5px; }
+#view-arch::-webkit-scrollbar-track { background: transparent; }
+#view-arch::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* ══════════════════════════════════
+   TOPBAR
+══════════════════════════════════ */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px 0 16px;
+  height: 58px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  flex-shrink: 0;
+  z-index: 100;
+  gap: 16px;
+}
+.logo {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+.logo span { color: var(--violet-light); }
+
+/* pill nav tabs */
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px;
+}
+.nav-tab {
+  padding: 6px 18px;
+  height: auto;
+  background: none;
+  border: none;
+  border-radius: 999px;
+  color: var(--text3);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+  white-space: nowrap;
+}
+.nav-tab:hover { color: var(--text2); }
+.nav-tab.active { background: var(--violet); color: #fff; box-shadow: 0 2px 12px var(--violet-glow); }
+
+.topbar-date {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text2);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  padding: 5px 14px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  letter-spacing: 0.5px;
+}
+.topbar-date b { color: var(--violet-light); font-weight: 700; }
+
+/* ══════════════════════════════════
+   ARCHITECTURE PAGE (unchanged logic, new colors)
+══════════════════════════════════ */
+.arch-page {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 48px 32px 80px;
+}
+.arch-hero { margin-bottom: 52px; }
+.arch-hero-eyebrow { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+.arch-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.arch-tag.blue  { background: var(--blue-dim);   color: var(--blue);   border: 1px solid rgba(96,165,250,0.3); }
+.arch-tag.green { background: var(--green-dim);  color: var(--green);  border: 1px solid rgba(74,222,128,0.3); }
+.arch-tag.gold  { background: var(--amber-dim);  color: var(--amber);  border: 1px solid rgba(251,191,36,0.3); }
+.arch-tag.red   { background: var(--red-dim);    color: var(--red);    border: 1px solid rgba(248,113,113,0.3); }
+
+.arch-hero h1 { font-size: 2.6rem; font-weight: 800; color: var(--text); line-height: 1.1; letter-spacing: -0.5px; margin-bottom: 14px; }
+.arch-hero h1 em { font-style: normal; color: var(--violet-light); }
+.arch-hero p { font-size: 15px; color: var(--text2); max-width: 620px; line-height: 1.75; font-weight: 400; }
+
+.arch-section { margin-bottom: 52px; }
+.arch-section-hdr { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+.arch-section-num { font-family: var(--mono); font-size: 11px; color: var(--text3); border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px; flex-shrink: 0; }
+.arch-section-hdr h2 { font-size: 1.25rem; font-weight: 700; color: var(--text); }
+.arch-section-hdr p { font-size: 13px; color: var(--text3); margin-left: auto; font-family: var(--mono); }
+.arch-divider { height: 1px; background: var(--border); margin-bottom: 24px; }
+
+.sys-diagram { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r2); padding: 32px; display: flex; align-items: center; justify-content: center; gap: 0; overflow-x: auto; min-height: 160px; position: relative; }
+.sys-layer { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 140px; }
+.sys-box { background: var(--surface2); border: 1px solid var(--border2); border-radius: var(--r); padding: 14px 20px; text-align: center; width: 100%; border-top: 3px solid var(--bc, var(--border)); position: relative; }
+.sys-box .sb-icon { font-family: var(--mono); color: var(--bc, var(--text2)); font-weight: 700; font-size: 10px; letter-spacing: 2px; margin-bottom: 6px; }
+.sys-box .sb-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+.sys-box .sb-sub { font-size: 10px; color: var(--text3); font-family: var(--mono); line-height: 1.5; }
+.sys-box .sb-items { margin-top: 8px; display: flex; flex-direction: column; gap: 3px; }
+.sys-box .sb-item { font-size: 10px; font-family: var(--mono); color: var(--text3); background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 2px 7px; text-align: left; }
+.sys-arrow { display: flex; flex-direction: column; align-items: center; padding: 0 12px; gap: 4px; flex-shrink: 0; }
+.sa-line { width: 60px; height: 1px; background: var(--border2); position: relative; }
+.sa-head { color: var(--text3); font-size: 10px; font-family: var(--mono); white-space: nowrap; }
+
+.flow-timeline { display: flex; flex-direction: column; gap: 0; position: relative; }
+.flow-timeline::before { content: ''; position: absolute; left: 19px; top: 0; bottom: 0; width: 1px; background: var(--border); }
+.ft-step { display: flex; gap: 20px; position: relative; }
+.ft-left { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; z-index: 1; }
+.ft-num { width: 38px; height: 38px; background: var(--surface2); border: 2px solid var(--nc, var(--border2)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--nc, var(--text3)); flex-shrink: 0; }
+.ft-vline { width: 1px; flex: 1; min-height: 20px; }
+.ft-body { flex: 1; padding: 6px 0 28px; }
+.ft-layer-tag { font-family: var(--mono); font-size: 9px; letter-spacing: 2px; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; display: inline-block; margin-bottom: 8px; font-weight: 600; }
+.ft-body h4 { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+.ft-body p { font-size: 13px; color: var(--text2); line-height: 1.7; margin-bottom: 10px; font-weight: 400; }
+.ft-body .interview-note { background: var(--surface2); border-left: 2px solid var(--amber); border-radius: 0 6px 6px 0; padding: 8px 12px; font-size: 12px; color: var(--text3); line-height: 1.6; font-style: italic; }
+.ft-body .interview-note strong { color: var(--amber); font-style: normal; font-weight: 600; }
+
+.code-snip { background: #0a0a0a; border: 1px solid var(--border); border-radius: var(--r); padding: 14px 18px; font-family: var(--mono); font-size: 11px; line-height: 1.85; color: #c9d8ef; overflow-x: auto; white-space: pre; margin-top: 10px; margin-bottom: 10px; }
+.ck { color: #7bbfff; } .cf { color: #c9a6ff; } .cs { color: #86efac; } .cn { color: #f5c26b; } .cc { color: #4a5c75; } .ct { color: #ffb07a; }
+
+.schema-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 800px) { .schema-grid { grid-template-columns: repeat(2,1fr); } }
+.schema-table { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; border-top: 3px solid var(--tc, var(--border)); transition: border-color 0.2s, box-shadow 0.2s; }
+.schema-table:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+.st-head { padding: 10px 14px; background: var(--surface2); border-bottom: 1px solid var(--border); }
+.st-name { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--tc, var(--text)); }
+.st-desc { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.st-cols { padding: 10px 14px; display: flex; flex-direction: column; gap: 4px; }
+.st-col { font-family: var(--mono); font-size: 10px; color: var(--text3); display: flex; gap: 6px; align-items: center; }
+.st-col .pk { color: var(--amber); font-weight: 700; font-size: 9px; }
+.st-col .fk { color: var(--blue); font-weight: 700; font-size: 9px; }
+.st-col .col-name { color: var(--text2); }
+
+.proc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.proc-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 16px 18px; border-left: 3px solid var(--pc, var(--border)); transition: box-shadow 0.2s; cursor: pointer; }
+.proc-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+.proc-card.open { background: var(--surface2); }
+.pc-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.pc-type { font-family: var(--mono); font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--pc, var(--text3)); margin-bottom: 5px; font-weight: 600; }
+.pc-name { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.pc-desc { font-size: 12px; color: var(--text3); line-height: 1.5; font-weight: 400; }
+.pc-toggle { color: var(--text3); font-size: 10px; flex-shrink: 0; transition: transform 0.2s; font-family: var(--mono); }
+.proc-card.open .pc-toggle { transform: rotate(180deg); }
+.pc-body { display: none; margin-top: 12px; border-top: 1px solid var(--border); padding-top: 12px; }
+.proc-card.open .pc-body { display: block; }
+.pc-body p { font-size: 12px; color: var(--text2); line-height: 1.65; font-weight: 400; margin-bottom: 8px; }
+.pc-body .highlight-pill { display: inline-flex; gap: 6px; align-items: center; font-family: var(--mono); font-size: 10px; background: var(--bg); border: 1px solid var(--border2); border-radius: 999px; padding: 3px 8px; color: var(--text3); margin-right: 5px; margin-bottom: 4px; }
+
+.callout-box { border-radius: var(--r); padding: 16px 20px; display: flex; gap: 14px; align-items: flex-start; margin-top: 24px; }
+.callout-box.blue  { background: var(--blue-dim);  border: 1px solid rgba(96,165,250,0.2); }
+.callout-box.gold  { background: var(--amber-dim); border: 1px solid rgba(251,191,36,0.2); }
+.callout-box.green { background: var(--green-dim); border: 1px solid rgba(74,222,128,0.2); }
+.cb-icon { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--text3); flex-shrink: 0; padding-top: 2px; }
+.cb-body h4 { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.cb-body p { font-size: 13px; color: var(--text2); line-height: 1.65; font-weight: 400; }
+.cb-body code { font-family: var(--mono); font-size: 11px; background: rgba(0,0,0,0.3); padding: 1px 5px; border-radius: 4px; color: var(--text); }
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 720px) { .two-col { grid-template-columns: 1fr; } .proc-grid { grid-template-columns: 1fr; } .schema-grid { grid-template-columns: 1fr; } }
+
+/* ══════════════════════════════════
+   R STATS PANEL — in-tracker drawer
+══════════════════════════════════ */
+
+/* R stats trigger button in metrics bar */
+.r-stats-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(94,234,212,0.08);
+  border: 1px solid rgba(94,234,212,0.25);
+  color: #5eead4;
+  border-radius: 999px;
+  padding: 5px 14px 5px 10px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.r-stats-btn:hover { background: rgba(94,234,212,0.14); box-shadow: 0 0 12px rgba(94,234,212,0.2); }
+.r-stats-btn.active { background: rgba(94,234,212,0.18); border-color: #5eead4; }
+.r-stats-btn .r-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #5eead4;
+  box-shadow: 0 0 6px #5eead4;
+  animation: rpulse 2s infinite;
+}
+@keyframes rpulse { 0%,100%{ opacity:1; } 50%{ opacity:0.4; } }
+
+/* R Stats Panel — slides in over content area */
+.r-panel {
+  position: absolute;
+  top: 0; right: 0; bottom: 0;
+  width: 360px;
+  background: var(--surface);
+  border-left: 1px solid rgba(94,234,212,0.2);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+  z-index: 50;
+}
+.r-panel.open { transform: translateX(0); }
+
+/* Panel header */
+.rp-header {
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  background: var(--surface2);
+}
+.rp-title-block { display: flex; align-items: center; gap: 10px; }
+.rp-r-mark {
+  width: 28px; height: 28px;
+  background: #5eead4;
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 800;
+  color: #0a0a0a;
+}
+.rp-title { font-size: 13px; font-weight: 700; color: var(--text); }
+.rp-subtitle { font-family: var(--mono); font-size: 9px; color: var(--text3); margin-top: 2px; letter-spacing: 1px; text-transform: uppercase; }
+.rp-close {
+  background: none; border: none; color: var(--text3); cursor: pointer;
+  font-size: 18px; padding: 2px 6px; border-radius: 4px; transition: color 0.15s, background 0.15s;
+  line-height: 1;
+}
+.rp-close:hover { color: var(--text); background: var(--surface3); }
+
+/* Panel body — scrollable */
+.rp-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+}
+.rp-body::-webkit-scrollbar { width: 4px; }
+.rp-body::-webkit-scrollbar-track { background: transparent; }
+.rp-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+/* Section label inside panel */
+.rp-section-label {
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 8px;
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rp-section-label::after { content:''; flex:1; height:1px; background:var(--border); }
+.rp-section-label:first-child { margin-top: 0; }
+
+/* KPI mini cards */
+.rp-kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.rp-kpi {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 10px 12px;
+  position: relative;
+  overflow: hidden;
+  cursor: default;
+  transition: border-color 0.2s;
+}
+.rp-kpi::before { content:''; position:absolute; top:0;left:0;right:0; height:2px; background:var(--kc,#5eead4); border-radius:2px 2px 0 0; }
+.rp-kpi:hover { border-color: var(--border2); }
+.rp-kpi .k-label { font-family:var(--mono); font-size:8px; text-transform:uppercase; letter-spacing:1.5px; color:var(--text3); margin-bottom:5px; }
+.rp-kpi .k-val   { font-family:var(--mono); font-size:18px; font-weight:800; color:var(--kc,var(--text)); letter-spacing:-0.5px; }
+.rp-kpi .k-fn    { font-family:var(--mono); font-size:8px; color:var(--kc,var(--text3)); opacity:0.6; margin-top:4px; }
+.rp-kpi .k-sub   { font-size:10px; color:var(--text3); margin-top:2px; }
+
+/* Inline canvas charts */
+.rp-chart-wrap {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+  margin-bottom: 7px;
+}
+.rp-chart-head {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.rp-chart-head .ch-title { font-size: 11px; font-weight: 700; color: var(--text); }
+.rp-chart-head .ch-fn    { font-family: var(--mono); font-size: 9px; color: var(--text3); }
+canvas.rp-canvas { display: block; width: 100%; }
+
+/* Correlation mini matrix */
+.rp-corr { padding: 10px 12px; }
+.rp-corr-grid { display: grid; gap: 2px; }
+.rp-corr-cell {
+  border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 9px; font-weight: 700;
+}
+.rp-corr-lbl { font-family: var(--mono); font-size: 9px; color: var(--text3); font-weight: 700; display: flex; align-items: center; justify-content: center; }
+
+/* R code accordion blocks */
+.rp-code-block {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+  margin-bottom: 7px;
+}
+.rp-code-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  cursor: pointer;
+  transition: background 0.15s;
+  user-select: none;
+}
+.rp-code-trigger:hover { background: var(--surface2); }
+.rp-code-trigger .ct-left { display: flex; align-items: center; gap: 8px; }
+.rp-code-trigger .ct-file { font-family: var(--mono); font-size: 11px; font-weight: 700; color: #5eead4; }
+.rp-code-trigger .ct-desc { font-size: 11px; color: var(--text3); }
+.rp-code-trigger .ct-arrow { font-size: 9px; color: var(--text3); transition: transform 0.2s; font-family: var(--mono); }
+.rp-code-block.open .ct-arrow { transform: rotate(180deg); }
+.rp-code-body {
+  display: none;
+  padding: 12px 14px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1.85;
+  color: #b8ccde;
+  border-top: 1px solid var(--border);
+  white-space: pre;
+  overflow-x: auto;
+  background: #090909;
+}
+.rp-code-block.open .rp-code-body { display: block; }
+
+/* Interview note */
+.rp-note {
+  background: rgba(94,234,212,0.05);
+  border-left: 2px solid #5eead4;
+  border-radius: 0 6px 6px 0;
+  padding: 10px 12px;
+  font-size: 11px;
+  color: var(--text2);
+  line-height: 1.65;
+  margin-bottom: 7px;
+}
+.rp-note strong { color: #5eead4; }
+.rp-note code { font-family: var(--mono); font-size: 10px; background: rgba(0,0,0,0.3); padding: 1px 4px; border-radius: 3px; color: var(--text); }
+
+/* R syntax colors */
+.rk { color: #7bbfff; }
+.rf { color: #5eead4; }
+.rs { color: #86efac; }
+.rn { color: #f5c26b; }
+.rc { color: #4a5c75; }
+.rp2{ color: #c9a6ff; }
+.ro { color: #f87171; }
+.main {
+  display: grid;
+  grid-template-columns: 72px 290px 1fr;
+  grid-template-rows: 1fr;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ── ICON RAIL (left sidebar inspired by Nixtio) ── */
+.icon-rail {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 0;
+  gap: 4px;
+}
+.ir-btn {
+  width: 42px; height: 42px;
+  background: none;
+  border: none;
+  border-radius: var(--r);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  color: var(--text3);
+  font-size: 16px;
+  transition: background 0.15s, color 0.15s;
+  position: relative;
+}
+.ir-btn:hover { background: var(--surface2); color: var(--text2); }
+.ir-btn.active { background: var(--violet-dim); color: var(--violet-light); }
+.ir-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.ir-spacer { flex: 1; }
+.ir-badge {
+  position: absolute;
+  top: 6px; right: 6px;
+  width: 8px; height: 8px;
+  background: var(--red);
+  border-radius: 50%;
+  border: 1.5px solid var(--surface);
+}
+
+/* ── SIDEBAR PANEL ── */
+.sidebar {
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sidebar-section {
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-section:last-child { border-bottom: none; flex: 1; overflow-y: auto; }
+.sidebar-section:last-child::-webkit-scrollbar { width: 4px; }
+.sidebar-section:last-child::-webkit-scrollbar-track { background: transparent; }
+.sidebar-section:last-child::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+.section-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 12px;
+}
+
+/* ── SUMMARY CARDS ── */
+.summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.summary-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 12px 14px;
+  transition: border-color 0.2s;
+}
+.summary-card:hover { border-color: var(--border2); }
+.summary-card .sc-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; font-family: var(--mono); }
+.summary-card .sc-val { font-size: 17px; font-weight: 800; color: var(--text); font-family: var(--mono); letter-spacing: -0.5px; }
+.summary-card .sc-val.pos { color: var(--green); }
+.summary-card .sc-val.neg { color: var(--red); }
+.summary-card .sc-sub { font-size: 10px; color: var(--text3); margin-top: 3px; font-family: var(--mono); }
+
+/* ── ADD FORM ── */
+.add-form { display: flex; flex-direction: column; gap: 8px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.form-field { display: flex; flex-direction: column; gap: 5px; }
+.form-field label { font-size: 9px; color: var(--text3); text-transform: uppercase; letter-spacing: 1.5px; font-family: var(--mono); font-weight: 700; }
+.form-field select, .form-field input {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 8px 11px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.form-field select:focus, .form-field input:focus { border-color: var(--violet); }
+.form-field select option { background: var(--surface2); }
+.btn-add {
+  background: var(--violet);
+  color: white;
+  border: none;
+  border-radius: var(--r);
+  padding: 10px;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+  box-shadow: 0 2px 14px var(--violet-glow);
+}
+.btn-add:hover { background: var(--violet-light); box-shadow: 0 4px 20px var(--violet-glow); }
+.btn-add:active { transform: scale(0.98); }
+
+/* ── HOLDINGS ── */
+.holdings-list { display: flex; flex-direction: column; gap: 6px; }
+.holding-item {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 11px 13px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px;
+  align-items: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  position: relative;
+}
+.holding-item:hover { border-color: var(--border2); }
+.holding-item.active { border-color: var(--violet); background: var(--violet-dim); }
+.hi-ticker { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--text); }
+.hi-name { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.hi-shares { font-size: 10px; color: var(--text3); font-family: var(--mono); margin-top: 4px; }
+.hi-right { text-align: right; }
+.hi-val { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--text); }
+.hi-pnl { font-family: var(--mono); font-size: 10px; margin-top: 3px; }
+.hi-pnl.pos { color: var(--green); }
+.hi-pnl.neg { color: var(--red); }
+.hi-remove {
+  position: absolute; top: 8px; right: 8px;
+  width: 18px; height: 18px;
+  background: none; border: none;
+  color: var(--text3); font-size: 14px; cursor: pointer;
+  display: none; align-items: center; justify-content: center;
+  border-radius: 4px; line-height: 1;
+}
+.holding-item:hover .hi-remove { display: flex; }
+.hi-remove:hover { color: var(--red); background: var(--red-dim); }
+.empty-holdings { text-align: center; padding: 28px 0; color: var(--text3); font-size: 12px; line-height: 1.7; }
+
+/* ── MAIN CONTENT AREA ── */
+.content {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+  position: relative;
+}
+
+/* ── METRICS STRIP ── */
+.metrics-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) auto;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  background: var(--surface);
+}
+.metric-cell {
+  padding: 12px 20px;
+  border-right: 1px solid var(--border);
+  position: relative;
+}
+.metric-cell:last-child { border-right: none; }
+.mc-label { font-family: var(--mono); font-size: 9px; text-transform: uppercase; letter-spacing: 2px; color: var(--text3); margin-bottom: 4px; }
+.mc-val { font-family: var(--mono); font-size: 16px; font-weight: 700; color: var(--text); letter-spacing: -0.3px; }
+.mc-val.pos { color: var(--green); }
+.mc-val.neg { color: var(--red); }
+.mc-val.blue { color: var(--blue); }
+
+/* ── CHART AREA ── */
+.chart-area {
+  flex: 1;
+  padding: 20px 22px 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+.chart-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  flex-shrink: 0;
+}
+.csi-ticker { font-family: var(--mono); font-size: 20px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
+.csi-name { font-size: 11px; color: var(--text3); margin-top: 3px; }
+.csi-price { font-family: var(--mono); font-size: 34px; font-weight: 800; color: var(--text); margin-top: 6px; line-height: 1; letter-spacing: -1px; }
+.csi-change { font-family: var(--mono); font-size: 13px; margin-top: 5px; }
+.csi-change.pos { color: var(--green); }
+.csi-change.neg { color: var(--red); }
+
+.chart-controls-top { display: flex; align-items: center; gap: 4px; }
+.range-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text3);
+  padding: 5px 13px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-weight: 600;
+}
+.range-btn:hover { color: var(--text2); border-color: var(--border2); }
+.range-btn.active { background: var(--violet-dim); border-color: var(--violet); color: var(--violet-light); }
+
+/* ── CHART CANVAS ── */
+.chart-canvas-wrap {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  overflow: hidden;
+}
+canvas#mainChart { display: block; width: 100%; height: 100%; cursor: crosshair; }
+.chart-tooltip {
+  position: absolute;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  padding: 9px 13px;
+  font-family: var(--mono);
+  font-size: 11px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  white-space: nowrap;
+  z-index: 10;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+}
+.chart-tooltip.visible { opacity: 1; }
+.tt-date { color: var(--text3); margin-bottom: 3px; }
+.tt-price { font-size: 15px; font-weight: 700; color: var(--text); }
+.tt-chg { margin-top: 2px; }
+
+.pv-label { font-family: var(--mono); font-size: 11px; color: var(--text3); display: flex; align-items: center; gap: 6px; }
+.pv-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+
+/* ── TIMELAPSE BAR ── */
+.timelapse-bar {
+  padding: 14px 22px 16px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.tl-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.tl-label { font-family: var(--mono); font-size: 9px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--text3); font-weight: 700; }
+.tl-date-display { font-family: var(--mono); font-size: 11px; color: var(--violet-light); font-weight: 700; background: var(--violet-dim); padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(124,58,237,0.3); }
+
+.tl-scrubber-wrap { position: relative; margin-bottom: 12px; height: 18px; display: flex; align-items: center; }
+.tl-track { width: 100%; height: 3px; background: var(--surface3); border-radius: 2px; position: relative; cursor: pointer; }
+.tl-fill { height: 100%; background: var(--violet); border-radius: 2px; pointer-events: none; transition: width 0.05s; }
+.tl-thumb { position: absolute; top: 50%; transform: translate(-50%,-50%); width: 13px; height: 13px; background: var(--violet-light); border-radius: 50%; border: 2px solid var(--bg); box-shadow: 0 0 0 2px var(--violet), 0 2px 8px var(--violet-glow); cursor: grab; transition: left 0.05s; z-index: 5; }
+.tl-thumb:active { cursor: grabbing; }
+input[type=range]#tlSlider { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; z-index: 6; }
+
+.tl-axis { display: flex; justify-content: space-between; margin-top: 4px; font-family: var(--mono); font-size: 9px; color: var(--text3); }
+
+.tl-buttons { display: flex; align-items: center; gap: 8px; }
+.tl-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  border-radius: var(--r);
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.2s;
+  font-family: var(--mono);
+  font-weight: 700;
+}
+.tl-btn:hover { border-color: var(--violet); color: var(--violet-light); background: var(--violet-dim); }
+.tl-btn.active-btn { background: var(--violet); border-color: var(--violet); color: white; box-shadow: 0 2px 10px var(--violet-glow); }
+.tl-play { width: 40px; height: 32px; font-size: 13px; }
+.tl-speed-label { font-family: var(--mono); font-size: 10px; color: var(--text3); }
+.speed-select {
+  background: var(--surface2); border: 1px solid var(--border); border-radius: var(--r);
+  padding: 5px 10px; color: var(--text); font-family: var(--mono); font-size: 11px;
+  outline: none; cursor: pointer; -webkit-appearance: none; appearance: none;
+}
+.speed-select:focus { border-color: var(--violet); }
+
+/* ── NOTIFICATION ── */
+.notif {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: var(--r2); padding: 10px 18px;
+  font-family: var(--mono); font-size: 12px; color: var(--text);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  transform: translateY(20px); opacity: 0; transition: all 0.3s; z-index: 999;
+}
+.notif.show { transform: translateY(0); opacity: 1; }
+.notif.green { border-color: var(--green); color: var(--green); }
+.notif.red { border-color: var(--red); color: var(--red); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">PORT<span>.</span>FOLIO</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" id="tab-tracker" onclick="switchView('tracker')">Live Tracker</button>
+    <button class="nav-tab" id="tab-arch" onclick="switchView('arch')">Architecture</button>
+  </div>
+  <div class="topbar-date" id="topbarDate">Viewing: <b id="topDate">Jan 01, 2023</b></div>
+</div>
+
+<div id="view-tracker">
+<div class="main">
+
+  <!-- ICON RAIL -->
+  <div class="icon-rail">
+    <button class="ir-btn active" title="Dashboard">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    </button>
+    <button class="ir-btn" title="Chart">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    </button>
+    <button class="ir-btn" title="Holdings">
+      <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3" cy="6" r="1.5" fill="currentColor" stroke="none"/><circle cx="3" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="3" cy="18" r="1.5" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <button class="ir-btn" title="Alerts" style="position:relative;">
+      <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <div class="ir-badge"></div>
+    </button>
+    <div class="ir-spacer"></div>
+    <button class="ir-btn" title="Settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <!-- SUMMARY -->
+    <div class="sidebar-section">
+      <div class="section-label">Portfolio Summary</div>
+      <div class="summary-grid">
+        <div class="summary-card">
+          <div class="sc-label">Total Value</div>
+          <div class="sc-val" id="totalValue">$0.00</div>
+          <div class="sc-sub" id="totalShares">0 positions</div>
+        </div>
+        <div class="summary-card">
+          <div class="sc-label">Total P&L</div>
+          <div class="sc-val" id="totalPnl">$0.00</div>
+          <div class="sc-sub" id="totalPnlPct">0.00%</div>
+        </div>
+        <div class="summary-card">
+          <div class="sc-label">Invested</div>
+          <div class="sc-val" id="totalInvested">$0.00</div>
+          <div class="sc-sub">cost basis</div>
+        </div>
+        <div class="summary-card">
+          <div class="sc-label">Best Today</div>
+          <div class="sc-val pos" id="bestHolder">--</div>
+          <div class="sc-sub" id="bestPct">--</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD HOLDING -->
+    <div class="sidebar-section">
+      <div class="section-label">Add Position</div>
+      <div class="add-form">
+        <div class="form-field">
+          <label>Stock</label>
+          <select id="stockSelect">
+            <option value="AAPL">AAPL — Apple Inc.</option>
+            <option value="MSFT">MSFT — Microsoft Corp.</option>
+            <option value="NVDA">NVDA — NVIDIA Corp.</option>
+            <option value="GOOGL">GOOGL — Alphabet Inc.</option>
+            <option value="AMZN">AMZN — Amazon.com Inc.</option>
+            <option value="TSLA">TSLA — Tesla Inc.</option>
+            <option value="META">META — Meta Platforms</option>
+            <option value="JPM">JPM — JPMorgan Chase</option>
+            <option value="V">V — Visa Inc.</option>
+            <option value="BRK">BRK.B — Berkshire Hathaway</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label>Shares</label>
+            <input type="number" id="sharesInput" value="10" min="0.01" step="0.01" placeholder="10">
+          </div>
+          <div class="form-field">
+            <label>Buy Price</label>
+            <input type="number" id="buyPriceInput" placeholder="auto" step="0.01">
+          </div>
+        </div>
+        <button class="btn-add" onclick="addHolding()">Add to Portfolio</button>
+      </div>
+    </div>
+
+    <!-- HOLDINGS -->
+    <div class="sidebar-section">
+      <div class="section-label">Holdings</div>
+      <div class="holdings-list" id="holdingsList">
+        <div class="empty-holdings">No positions yet.<br>Add a stock above to get started.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- METRICS + R STATS TRIGGER -->
+    <div class="metrics-row">
+      <div class="metric-cell">
+        <div class="mc-label">Open</div>
+        <div class="mc-val" id="mOpen">--</div>
+      </div>
+      <div class="metric-cell">
+        <div class="mc-label">High</div>
+        <div class="mc-val pos" id="mHigh">--</div>
+      </div>
+      <div class="metric-cell">
+        <div class="mc-label">Low</div>
+        <div class="mc-val neg" id="mLow">--</div>
+      </div>
+      <div class="metric-cell">
+        <div class="mc-label">Volume (est.)</div>
+        <div class="mc-val blue" id="mVol">--</div>
+      </div>
+      <div class="metric-cell" style="display:flex;align-items:center;justify-content:flex-end;padding-right:16px;">
+        <button class="r-stats-btn" id="rStatsBtn" onclick="toggleRPanel()">
+          <div class="r-dot"></div>
+          R Stats
+        </button>
+      </div>
+    </div>
+
+    <!-- R STATS PANEL — slides in from right -->
+    <div class="r-panel" id="rPanel">
+      <div class="rp-header">
+        <div class="rp-title-block">
+          <div class="rp-r-mark">R</div>
+          <div>
+            <div class="rp-title">R Analytics Panel</div>
+            <div class="rp-subtitle">PerformanceAnalytics &middot; ggplot2 &middot; quantmod</div>
+          </div>
+        </div>
+        <button class="rp-close" onclick="toggleRPanel()" title="Close">&times;</button>
+      </div>
+
+      <div class="rp-body">
+
+        <!-- HOW IT CONNECTS -->
+        <div class="rp-note">
+          <strong>How R fits in:</strong> SQL Server feeds price data to Python via RODBC. Python calls <code>Rscript analysis.R</code> via <code>subprocess</code>, receives JSON stdout, and returns it to this dashboard. The math below mirrors the exact R functions that would run server-side.
+        </div>
+
+        <!-- KPI CARDS -->
+        <div class="rp-section-label">Risk Metrics</div>
+        <div class="rp-kpi-grid">
+          <div class="rp-kpi" style="--kc:#5eead4">
+            <div class="k-label">Sharpe Ratio</div>
+            <div class="k-val" id="rpSharpe">--</div>
+            <div class="k-sub">risk-adj. return</div>
+            <div class="k-fn">SharpeRatio(Ra, Rf)</div>
+          </div>
+          <div class="rp-kpi" style="--kc:#4ade80">
+            <div class="k-label">Ann. Return</div>
+            <div class="k-val" id="rpReturn">--</div>
+            <div class="k-sub">252-day ann.</div>
+            <div class="k-fn">Return.annualized()</div>
+          </div>
+          <div class="rp-kpi" style="--kc:#f87171">
+            <div class="k-label">Volatility</div>
+            <div class="k-val" id="rpVol">--</div>
+            <div class="k-sub">annualised</div>
+            <div class="k-fn">StdDev.annualized()</div>
+          </div>
+          <div class="rp-kpi" style="--kc:#fbbf24">
+            <div class="k-label">Max Drawdown</div>
+            <div class="k-val" id="rpMdd">--</div>
+            <div class="k-sub">peak-to-trough</div>
+            <div class="k-fn">maxDrawdown(Ra)</div>
+          </div>
+          <div class="rp-kpi" style="--kc:#c084fc">
+            <div class="k-label">Beta vs SPY</div>
+            <div class="k-val" id="rpBeta">--</div>
+            <div class="k-sub">market sensitivity</div>
+            <div class="k-fn">CAPM.beta(Ra, Rb)</div>
+          </div>
+          <div class="rp-kpi" style="--kc:#60a5fa">
+            <div class="k-label">Sortino Ratio</div>
+            <div class="k-val" id="rpSortino">--</div>
+            <div class="k-sub">downside risk adj.</div>
+            <div class="k-fn">SortinoRatio(Ra)</div>
+          </div>
+        </div>
+
+        <!-- ROLLING VOLATILITY CHART -->
+        <div class="rp-section-label">Visualisations</div>
+        <div class="rp-chart-wrap">
+          <div class="rp-chart-head">
+            <span class="ch-title">30-Day Rolling Volatility</span>
+            <span class="ch-fn">rollapply(returns, 30, sd) * sqrt(252)</span>
+          </div>
+          <canvas id="rpVolCanvas" class="rp-canvas" height="110"></canvas>
+        </div>
+
+        <!-- RETURN DISTRIBUTION CHART -->
+        <div class="rp-chart-wrap">
+          <div class="rp-chart-head">
+            <span class="ch-title">Return Distribution</span>
+            <span class="ch-fn">hist(returns) + dnorm overlay</span>
+          </div>
+          <canvas id="rpDistCanvas" class="rp-canvas" height="100"></canvas>
+        </div>
+
+        <!-- CORRELATION MATRIX -->
+        <div class="rp-chart-wrap">
+          <div class="rp-chart-head">
+            <span class="ch-title">Correlation Matrix</span>
+            <span class="ch-fn">cor(na.omit(returns_xts))</span>
+          </div>
+          <div id="rpCorrMatrix" class="rp-corr"></div>
+        </div>
+
+        <!-- R CODE BLOCKS -->
+        <div class="rp-section-label">R Source — What runs server-side</div>
+
+        <div class="rp-code-block" onclick="toggleCodeBlock(this)">
+          <div class="rp-code-trigger">
+            <div class="ct-left">
+              <span class="ct-file">analysis.R</span>
+              <span class="ct-desc">PerformanceAnalytics + RODBC</span>
+            </div>
+            <span class="ct-arrow">&#9660;</span>
+          </div>
+          <div class="rp-code-body"><span class="rc"># analysis.R — called via subprocess.run(['Rscript', 'analysis.R'])</span>
+<span class="rp2">library</span>(PerformanceAnalytics)
+<span class="rp2">library</span>(RODBC)
+<span class="rp2">library</span>(xts)
+<span class="rp2">library</span>(jsonlite)
+
+<span class="rc"># Pull price history from SQL Server</span>
+conn <span class="ro">&lt;-</span> <span class="rf">odbcConnect</span>(<span class="rs">"investment_portfolio"</span>)
+prices <span class="ro">&lt;-</span> <span class="rf">sqlQuery</span>(conn, <span class="rs">"
+  SELECT valuation_date, total_value
+  FROM   portfolio_performance
+  WHERE  portfolio_id = 1
+  ORDER  BY valuation_date"</span>)
+<span class="rf">odbcClose</span>(conn)
+
+<span class="rc"># Build xts and compute daily returns</span>
+px  <span class="ro">&lt;-</span> <span class="rf">xts</span>(prices<span class="ro">$</span>total_value,
+           order.by <span class="ro">=</span> <span class="rf">as.Date</span>(prices<span class="ro">$</span>valuation_date))
+Ra  <span class="ro">&lt;-</span> <span class="rf">Return.calculate</span>(px, method <span class="ro">=</span> <span class="rs">"discrete"</span>)
+Rf  <span class="ro">&lt;-</span> <span class="rn">0.04</span> <span class="ro">/</span> <span class="rn">252</span>  <span class="rc"># daily risk-free rate</span>
+
+<span class="rc"># Core metrics</span>
+out <span class="ro">&lt;-</span> <span class="rf">list</span>(
+  sharpe  <span class="ro">=</span> <span class="rf">as.numeric</span>(<span class="rf">SharpeRatio</span>(Ra, Rf, annualize <span class="ro">=</span> <span class="rk">TRUE</span>)),
+  ret     <span class="ro">=</span> <span class="rf">as.numeric</span>(<span class="rf">Return.annualized</span>(Ra, scale <span class="ro">=</span> <span class="rn">252</span>)),
+  vol     <span class="ro">=</span> <span class="rf">as.numeric</span>(<span class="rf">StdDev.annualized</span>(Ra, scale <span class="ro">=</span> <span class="rn">252</span>)),
+  mdd     <span class="ro">=</span> <span class="rf">as.numeric</span>(<span class="rf">maxDrawdown</span>(Ra)),
+  sortino <span class="ro">=</span> <span class="rf">as.numeric</span>(<span class="rf">SortinoRatio</span>(Ra, Rf)),
+  roll_vol <span class="ro">=</span> <span class="rf">as.numeric</span>(
+    <span class="rf">rollapply</span>(Ra, <span class="rn">30</span>, sd, align <span class="ro">=</span> <span class="rs">"right"</span>) <span class="ro">*</span> <span class="rf">sqrt</span>(<span class="rn">252</span>)
+  )
+)
+<span class="rf">cat</span>(<span class="rf">toJSON</span>(out, auto_unbox <span class="ro">=</span> <span class="rk">TRUE</span>))</div>
+        </div>
+
+        <div class="rp-code-block" onclick="toggleCodeBlock(this)">
+          <div class="rp-code-trigger">
+            <div class="ct-left">
+              <span class="ct-file">r_bridge.py</span>
+              <span class="ct-desc">Python calls R via subprocess</span>
+            </div>
+            <span class="ct-arrow">&#9660;</span>
+          </div>
+          <div class="rp-code-body"><span class="rc"># r_bridge.py — Flask route that drives the R script</span>
+<span class="rk">import</span> subprocess, json, os
+<span class="rk">from</span> flask <span class="rk">import</span> Flask, jsonify
+
+app <span class="ro">=</span> Flask(__name__)
+
+<span class="ro">@</span>app.<span class="rf">route</span>(<span class="rs">"/api/r/analytics/&lt;int:pid&gt;"</span>)
+<span class="rk">def</span> <span class="rf">r_analytics</span>(pid):
+    env <span class="ro">=</span> {<span class="rs">**</span>os.environ, <span class="rs">"PORTFOLIO_ID"</span>: <span class="rf">str</span>(pid)}
+    result <span class="ro">=</span> subprocess.<span class="rf">run</span>(
+        [<span class="rs">"Rscript"</span>, <span class="rs">"analysis.R"</span>],
+        capture_output<span class="ro">=</span><span class="rk">True</span>,
+        text<span class="ro">=</span><span class="rk">True</span>,
+        env<span class="ro">=</span>env
+    )
+    <span class="rk">if</span> result.returncode <span class="ro">!=</span> <span class="rn">0</span>:
+        <span class="rk">return</span> <span class="rf">jsonify</span>({<span class="rs">"error"</span>: result.stderr}), <span class="rn">500</span>
+    <span class="rk">return</span> <span class="rf">jsonify</span>(json.<span class="rf">loads</span>(result.stdout))
+
+<span class="rc"># Frontend fetches: GET /api/r/analytics/1
+# Response: { sharpe: 1.24, ret: 0.172, vol: 0.105,
+#             mdd: 0.183, sortino: 1.61, roll_vol: [...] }</span></div>
+        </div>
+
+        <div class="rp-code-block" onclick="toggleCodeBlock(this)">
+          <div class="rp-code-trigger">
+            <div class="ct-left">
+              <span class="ct-file">charts.R</span>
+              <span class="ct-desc">ggplot2 &rarr; SVG string</span>
+            </div>
+            <span class="ct-arrow">&#9660;</span>
+          </div>
+          <div class="rp-code-body"><span class="rc"># charts.R — ggplot2 chart exported as inline SVG string
+# Python receives it in JSON and injects into &lt;div&gt; directly</span>
+<span class="rp2">library</span>(ggplot2)
+<span class="rp2">library</span>(svglite)
+<span class="rp2">library</span>(scales)
+
+plot_rolling_vol <span class="ro">&lt;-</span> <span class="rk">function</span>(roll_df) {
+  <span class="rf">ggplot</span>(roll_df, <span class="rf">aes</span>(x <span class="ro">=</span> date, y <span class="ro">=</span> vol, colour <span class="ro">=</span> ticker)) <span class="ro">+</span>
+  <span class="rf">geom_line</span>(linewidth <span class="ro">=</span> <span class="rn">0.9</span>) <span class="ro">+</span>
+  <span class="rf">scale_y_continuous</span>(labels <span class="ro">=</span> percent_format()) <span class="ro">+</span>
+  <span class="rf">scale_colour_manual</span>(
+    values <span class="ro">=</span> <span class="rf">c</span>(AAPL<span class="ro">=</span><span class="rs">"#5eead4"</span>, NVDA<span class="ro">=</span><span class="rs">"#fbbf24"</span>,
+              MSFT<span class="ro">=</span><span class="rs">"#4ade80"</span>, GOOGL<span class="ro">=</span><span class="rs">"#c084fc"</span>)) <span class="ro">+</span>
+  <span class="rf">theme_minimal</span>() <span class="ro">+</span>
+  <span class="rf">theme</span>(
+    plot.background  <span class="ro">=</span> <span class="rf">element_rect</span>(fill<span class="ro">=</span><span class="rs">"#161616"</span>, colour<span class="ro">=</span>NA),
+    panel.background <span class="ro">=</span> <span class="rf">element_rect</span>(fill<span class="ro">=</span><span class="rs">"#161616"</span>, colour<span class="ro">=</span>NA),
+    panel.grid.major <span class="ro">=</span> <span class="rf">element_line</span>(colour<span class="ro">=</span><span class="rs">"#2a2a2a"</span>),
+    text             <span class="ro">=</span> <span class="rf">element_text</span>(colour<span class="ro">=</span><span class="rs">"#888"</span>, family<span class="ro">=</span><span class="rs">"mono"</span>)
+  )
+}
+
+<span class="rc"># Export to SVG string for JSON transport</span>
+svg_str <span class="ro">&lt;-</span> <span class="rf">svgstring</span>(width<span class="ro">=</span><span class="rn">6</span>, height<span class="ro">=</span><span class="rn">3</span>)
+<span class="rf">print</span>(<span class="rf">plot_rolling_vol</span>(roll_df))
+<span class="rf">dev.off</span>()
+<span class="rf">cat</span>(<span class="rf">toJSON</span>(<span class="rf">list</span>(svg <span class="ro">=</span> <span class="rf">as.character</span>(svg_str()))))</div>
+        </div>
+
+        <!-- INTERVIEW NOTES -->
+        <div class="rp-section-label">Interview Talking Points</div>
+
+        <div class="rp-note">
+          <strong>Why subprocess over rpy2?</strong> <code>subprocess.run(['Rscript', 'analysis.R'])</code> keeps R and Python completely decoupled — different package versions, isolated memory, easy to unit-test the R script independently. rpy2 is faster for iterative use but adds a complex C-level dependency to the Python environment.
+        </div>
+        <div class="rp-note">
+          <strong>Why ggplot2 SVG over PNG?</strong> SVG strings are resolution-independent, CSS-styleable, and can be embedded directly in the JSON response body — no file storage, no image hosting. The frontend injects the SVG string into a div with <code>innerHTML</code>.
+        </div>
+        <div class="rp-note">
+          <strong>Why PerformanceAnalytics over manual code?</strong> It handles edge cases: NA removal, different annualisation frequencies (daily/weekly/monthly), and GIPS-compliant Sharpe calculation. Rewriting this in Python would take 200+ lines with the same edge case coverage.
+        </div>
+        <div class="rp-note">
+          <strong>RODBC connection string:</strong> Uses environment variables (<code>Sys.getenv("DB_USER")</code>) — credentials never hardcoded in the script. The same connection string used by pyodbc in the Python layer ensures both pull from the same SQL Server instance.
+        </div>
+
+      </div><!-- /rp-body -->
+    </div><!-- /r-panel -->
+
+    <!-- CHART AREA -->
+    <div class="chart-area">
+      <div class="chart-header">
+        <div class="chart-stock-info">
+          <div class="csi-ticker" id="chartTicker">Select a holding</div>
+          <div class="csi-name" id="chartName">Click a holding to view its chart</div>
+          <div class="csi-price" id="chartPrice">--</div>
+          <div class="csi-change" id="chartChange">--</div>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:10px;">
+          <div class="chart-controls-top" id="rangeButtons">
+            <button class="range-btn active" onclick="setRange('1M')">1M</button>
+            <button class="range-btn" onclick="setRange('3M')">3M</button>
+            <button class="range-btn" onclick="setRange('6M')">6M</button>
+            <button class="range-btn" onclick="setRange('1Y')">1Y</button>
+            <button class="range-btn" onclick="setRange('ALL')">ALL</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div class="pv-label"><div class="pv-dot"></div>Portfolio Value</div>
+            <div style="display:flex;align-items:center;gap:6px; font-family:var(--mono); font-size:11px; color:var(--text3);">
+              <div style="width:16px;height:2px;background:var(--violet-light);border-radius:1px;"></div>Stock Price
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-canvas-wrap">
+        <canvas id="mainChart"></canvas>
+        <div class="chart-tooltip" id="tooltip">
+          <div class="tt-date" id="tt-date"></div>
+          <div class="tt-price" id="tt-price"></div>
+          <div class="tt-chg" id="tt-chg"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TIMELAPSE -->
+    <div class="timelapse-bar">
+      <div class="tl-header">
+        <div class="tl-label">Timelapse</div>
+        <div class="tl-date-display" id="tlDateDisplay">Jan 01, 2023</div>
+      </div>
+
+      <div class="tl-scrubber-wrap">
+        <div class="tl-track" id="tlTrack">
+          <div class="tl-fill" id="tlFill" style="width:0%"></div>
+          <div class="tl-thumb" id="tlThumb" style="left:0%"></div>
+        </div>
+        <input type="range" id="tlSlider" min="0" max="100" value="0" step="0.1">
+      </div>
+
+      <div class="tl-axis" id="tlAxis"></div>
+
+      <div class="tl-buttons">
+        <button class="tl-btn" onclick="stepFrame(-10)" title="Back 10 days">&#171;</button>
+        <button class="tl-btn" onclick="stepFrame(-1)" title="Back 1 day">&#8249;</button>
+        <button class="tl-btn tl-play" id="playBtn" onclick="togglePlay()">&#9654;</button>
+        <button class="tl-btn" onclick="stepFrame(1)" title="Forward 1 day">&#8250;</button>
+        <button class="tl-btn" onclick="stepFrame(10)" title="Forward 10 days">&#187;</button>
+        <button class="tl-btn" onclick="resetPlayback()" title="Reset to start">&#8635;</button>
+        <div style="flex:1"></div>
+        <span class="tl-speed-label">Speed</span>
+        <select class="speed-select" id="speedSelect">
+          <option value="200">0.5x</option>
+          <option value="100" selected>1x</option>
+          <option value="50">2x</option>
+          <option value="25">4x</option>
+          <option value="10">8x</option>
+        </select>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div><!-- /view-tracker (inner close) -->
+
+<!-- ══════════════════════════════════════════════════════════
+     ARCHITECTURE VIEW
+══════════════════════════════════════════════════════════ -->
+<div id="view-arch">
+<div class="arch-page">
+
+  <!-- HERO -->
+  <div class="arch-hero">
+    <div class="arch-hero-eyebrow">
+      <span class="arch-tag blue">SQL Server</span>
+      <span class="arch-tag green">T-SQL</span>
+      <span class="arch-tag gold">Stored Procedures</span>
+      <span class="arch-tag red">Triggers</span>
+    </div>
+    <h1>Investment Portfolio Tracker<br><em>Backend Architecture</em></h1>
+    <p>A full walkthrough of the relational database system powering this tracker — from schema design to automated triggers, stored procedures, and financial analytics. Built to demonstrate real-world SQL Server engineering in an interview setting.</p>
+  </div>
+
+  <!-- ── SECTION 1: SYSTEM OVERVIEW ── -->
+  <div class="arch-section">
+    <div class="arch-section-hdr">
+      <span class="arch-section-num">01</span>
+      <h2>System Overview</h2>
+      <span style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-left:auto;">3-tier architecture</span>
+    </div>
+    <div class="arch-divider"></div>
+
+    <div class="sys-diagram">
+      <!-- Tier 1: Frontend -->
+      <div class="sys-layer">
+        <div class="sys-box" style="--bc:#3d8ef0">
+          <div class="sb-icon">FRONTEND</div>
+          <div class="sb-title">Presentation Layer</div>
+          <div class="sb-sub">HTML / CSS / JavaScript</div>
+          <div class="sb-items">
+            <div class="sb-item">Portfolio dashboard</div>
+            <div class="sb-item">Interactive chart</div>
+            <div class="sb-item">Timelapse controls</div>
+            <div class="sb-item">Add / remove holdings</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sys-arrow">
+        <div class="sa-head">HTTP Request</div>
+        <div class="sa-line" style="display:flex;align-items:center;">
+          <div style="flex:1;height:1px;background:var(--border2)"></div>
+          <div style="color:var(--text3);font-size:12px;">&#9658;</div>
+        </div>
+        <div class="sa-head" style="color:var(--text3);">pyodbc / SQLAlchemy</div>
+      </div>
+
+      <!-- Tier 2: Application -->
+      <div class="sys-layer">
+        <div class="sys-box" style="--bc:#00c896">
+          <div class="sb-icon">APPLICATION</div>
+          <div class="sb-title">Logic Layer</div>
+          <div class="sb-sub">Python / Flask API</div>
+          <div class="sb-items">
+            <div class="sb-item">Auth &amp; session</div>
+            <div class="sb-item">EXEC stored procs</div>
+            <div class="sb-item">JSON serialization</div>
+            <div class="sb-item">Price feed ingestion</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sys-arrow">
+        <div class="sa-head">T-SQL Calls</div>
+        <div class="sa-line" style="display:flex;align-items:center;">
+          <div style="flex:1;height:1px;background:var(--border2)"></div>
+          <div style="color:var(--text3);font-size:12px;">&#9658;</div>
+        </div>
+        <div class="sa-head" style="color:var(--text3);">ODBC Driver 17</div>
+      </div>
+
+      <!-- Tier 3: Database -->
+      <div class="sys-layer">
+        <div class="sys-box" style="--bc:#f0a500">
+          <div class="sb-icon">DATABASE</div>
+          <div class="sb-title">Data Layer</div>
+          <div class="sb-sub">Microsoft SQL Server</div>
+          <div class="sb-items">
+            <div class="sb-item">9 normalised tables</div>
+            <div class="sb-item">10 stored procedures</div>
+            <div class="sb-item">1 AFTER INSERT trigger</div>
+            <div class="sb-item">8 performance indexes</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout-box blue">
+      <div class="cb-icon">INTERVIEW</div>
+      <div class="cb-body">
+        <h4>How I'd explain this</h4>
+        <p>I chose a 3-tier architecture deliberately so each layer has a single responsibility. The frontend never writes raw SQL — it calls Python endpoints, which execute stored procedures. This means the database logic is version-controlled with the schema, not scattered across application code. If we swap the frontend framework, the database layer stays untouched.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SECTION 2: DATA FLOW ── -->
+  <div class="arch-section">
+    <div class="arch-section-hdr">
+      <span class="arch-section-num">02</span>
+      <h2>Data Flow — What Happens When You Buy a Stock</h2>
+    </div>
+    <div class="arch-divider"></div>
+
+    <div class="flow-timeline">
+
+      <div class="ft-step">
+        <div class="ft-left">
+          <div class="ft-num" style="--nc:#3d8ef0">1</div>
+          <div class="ft-vline"></div>
+        </div>
+        <div class="ft-body">
+          <span class="ft-layer-tag" style="background:var(--blue-dim);color:var(--blue);">Frontend</span>
+          <h4>User submits a BUY transaction</h4>
+          <p>The user selects a ticker, enters share count and buy price, and clicks "Add to Portfolio." The frontend validates the inputs locally, then fires a POST request to the Python API with the transaction payload.</p>
+          <div class="interview-note"><strong>Key point:</strong> No SQL runs in the browser. The frontend is intentionally thin — it just collects and sends data.</div>
+        </div>
+      </div>
+
+      <div class="ft-step">
+        <div class="ft-left">
+          <div class="ft-num" style="--nc:#00c896">2</div>
+          <div class="ft-vline"></div>
+        </div>
+        <div class="ft-body">
+          <span class="ft-layer-tag" style="background:var(--green-dim);color:var(--green);">Application</span>
+          <h4>Python calls the stored procedure</h4>
+          <p>Flask receives the payload, validates authentication, and uses pyodbc to execute a single INSERT into the <code style="font-family:var(--mono);font-size:11px;background:rgba(0,0,0,0.3);padding:1px 5px;border-radius:3px;">transactions</code> table. No business logic lives here — that belongs to the database.</p>
+          <div class="code-snip"><span class="cc"># Python / pyodbc — application layer</span>
+conn.execute(<span class="cs">"""
+  INSERT INTO transactions
+    (portfolio_id, security_id, transaction_type,
+     transaction_date, quantity, price_per_share, total_amount)
+  VALUES (?, ?, 'BUY', ?, ?, ?, ?)
+"""</span>, (portfolio_id, security_id, date, qty, price, total))</div>
+        </div>
+      </div>
+
+      <div class="ft-step">
+        <div class="ft-left">
+          <div class="ft-num" style="--nc:#f0a500">3</div>
+          <div class="ft-vline"></div>
+        </div>
+        <div class="ft-body">
+          <span class="ft-layer-tag" style="background:var(--amber-dim);color:var(--amber);">Database — Trigger</span>
+          <h4>trg_update_holdings fires automatically</h4>
+          <p>The moment that INSERT commits, SQL Server fires the <strong>AFTER INSERT trigger</strong> on the transactions table. No application code calls it — it's guaranteed to run. The trigger checks if a holding already exists for this portfolio + security combination.</p>
+          <div class="code-snip"><span class="cc">-- AFTER INSERT trigger — fires on every transaction INSERT</span>
+<span class="ck">IF</span> @transaction_type = <span class="cs">'BUY'</span>
+<span class="ck">BEGIN</span>
+  <span class="cc">-- Does a holding already exist?</span>
+  <span class="ck">SELECT</span> @current_qty = quantity, @current_cost = total_cost_basis
+  <span class="ck">FROM</span> <span class="ct">portfolio_holdings</span>
+  <span class="ck">WHERE</span> portfolio_id = @portfolio_id <span class="ck">AND</span> security_id = @security_id;
+
+  <span class="ck">IF</span> @@ROWCOUNT > <span class="cn">0</span>
+    <span class="cc">-- Recalculate weighted average cost basis</span>
+    <span class="ck">SET</span> @new_avg = (@current_cost + @total_amount) / (@current_qty + @quantity);
+    <span class="ck">UPDATE</span> <span class="ct">portfolio_holdings</span> <span class="ck">SET</span>
+      quantity           = quantity + @quantity,
+      average_cost_basis = @new_avg,
+      current_value      = (quantity + @quantity) * @current_price,
+      unrealized_gain_loss = current_value - total_cost_basis ...
+  <span class="ck">ELSE</span>
+    <span class="cc">-- Create new holding row</span>
+    <span class="ck">INSERT INTO</span> <span class="ct">portfolio_holdings</span> ...</div>
+          <div class="interview-note"><strong>Why a trigger and not application code?</strong> The trigger guarantees correctness regardless of how the INSERT reaches the database — via the API, direct SSMS query, a bulk import, or a future integration. You cannot accidentally forget to update holdings.</div>
+        </div>
+      </div>
+
+      <div class="ft-step">
+        <div class="ft-left">
+          <div class="ft-num" style="--nc:#8b5cf6">4</div>
+          <div class="ft-vline"></div>
+        </div>
+        <div class="ft-body">
+          <span class="ft-layer-tag" style="background:rgba(139,92,246,0.12);color:#8b5cf6;">Database — Stored Procedure</span>
+          <h4>Dashboard procedure returns the updated state</h4>
+          <p>The API calls <code style="font-family:var(--mono);font-size:11px;background:rgba(0,0,0,0.3);padding:1px 5px;border-radius:3px;">EXEC dbo.get_portfolio_dashboard @user_id = ?</code>. Internally this uses 5 CTEs with window functions to aggregate portfolio totals, rank holdings, and join YTD dividend income — all in a single database round trip.</p>
+          <div class="code-snip"><span class="cc">-- get_portfolio_dashboard — 5 CTEs, one round trip</span>
+<span class="ck">WITH</span> portfolio_summary <span class="ck">AS</span> (
+  <span class="ck">SELECT</span> portfolio_id, <span class="cf">SUM</span>(current_value) <span class="ck">AS</span> total_value,
+         <span class="cf">SUM</span>(unrealized_gain_loss) <span class="ck">AS</span> total_gain_loss
+  <span class="ck">FROM</span> <span class="ct">portfolio_holdings</span>
+  <span class="ck">GROUP BY</span> portfolio_id
+),
+top_holdings <span class="ck">AS</span> (
+  <span class="ck">SELECT</span> portfolio_id, security_name,
+    <span class="cf">ROW_NUMBER</span>() <span class="ck">OVER</span> (<span class="ck">PARTITION BY</span> portfolio_id <span class="ck">ORDER BY</span> current_value <span class="ck">DESC</span>) <span class="ck">AS</span> rn
+  <span class="ck">FROM</span> <span class="ct">portfolio_holdings</span> <span class="ck">JOIN</span> <span class="ct">securities</span> ...
+) ...
+<span class="ck">SELECT</span> ps.*, th.security_name <span class="ck">AS</span> top_holding, ...
+<span class="ck">FROM</span> portfolio_summary ps
+<span class="ck">LEFT JOIN</span> top_holdings th <span class="ck">ON</span> ps.portfolio_id = th.portfolio_id <span class="ck">AND</span> th.rn = <span class="cn">1</span></div>
+        </div>
+      </div>
+
+      <div class="ft-step">
+        <div class="ft-left">
+          <div class="ft-num" style="--nc:#3d8ef0">5</div>
+        </div>
+        <div class="ft-body">
+          <span class="ft-layer-tag" style="background:var(--blue-dim);color:var(--blue);">Frontend</span>
+          <h4>UI updates with fresh data</h4>
+          <p>Python serializes the stored procedure result set to JSON and returns it to the browser. The frontend updates the holdings sidebar, summary cards, portfolio value line on the chart, and P&L calculations — all reflecting the new position.</p>
+          <div class="interview-note"><strong>Key decision:</strong> Aggregation happens in SQL, not JavaScript. The API returns pre-computed totals, not raw rows for the browser to sum. This reduces payload size and keeps calculation logic in one place.</div>
+        </div>
+      </div>
+
+    </div><!-- /flow-timeline -->
+  </div>
+
+  <!-- ── SECTION 3: SCHEMA ── -->
+  <div class="arch-section">
+    <div class="arch-section-hdr">
+      <span class="arch-section-num">03</span>
+      <h2>Database Schema — 9 Tables</h2>
+    </div>
+    <div class="arch-divider"></div>
+
+    <div class="schema-grid">
+      <div class="schema-table" style="--tc:#9a6b1e">
+        <div class="st-head"><div class="st-name">asset_classes</div><div class="st-desc">Reference — investment categories</div></div>
+        <div class="st-cols">
+          <div class="st-col"><span class="pk">PK</span><span class="col-name">asset_class_id</span></div>
+          <div class="st-col"><span style="width:18px"></span><span class="col-name">class_name</span></div>
+          <div class="st-col"><span style="width:18px"></span><span class="col-name">risk_level</span></div>
+        </div>
+      </div>
+      <div class="schema-table" style="--tc:#9a6b1e">
+        <div class="st-head"><div class="st-name">sectors</div><div class="st-desc">Reference — industry sectors</div></div>
+        <div class="st-cols">
+          <div class="st-col"><span class="pk">PK</span><span class="col-name">sector_id</span></div>
+          <div class="st-col"><span style="width:18px"></span><span class="col-name">sector_name</span></div>
+          <div class="st-col"><span style="width:18px"></span><span class="col-name">description</span></div>
+        </div>
+      </div>
+      <div class="schema-table" style="--tc:#3d8ef0">
+        <div class="st-head"><div class="st-name">users</div><div class="st-desc">Investor accounts</div></div>
+        <div class="st-cols">
+          <div class="st-col"><span class="pk">PK</span><span class="col-name">user_id</span></div>
+          <div class="st-col"><span style="width:18px"></span><span class="col-name">username · email</span></div>
+          <div class="st-col"><span style="width:18px"></span><span class="col-name">risk_tolerance</span></div>
+        </div>
+      </div>
+      <div class="schema-table" style="--tc:#3d8ef0">
+        <div class="st-head"><div class="st-name">portfolios</div><div class="st-desc">Accounts per user (IRA, 401k, Taxable)</div></div>
+        <div class="st-cols">
+          <div class="st-col"><span class="pk">PK</span><span class="col-name">portfolio_id</span></div>
+          <div class="st-col"><span class="fk">FK</span><span class="col-name">user_id</span></div>
+          <div class="st-col"><span style="width:18px"></span><span class="col-name">portfolio_type · is_active</span></div>
+        </div>
+      </div>
+      <div class="schema-table" style="--tc:#00c896">
+        <div class="st-head"><div class="st-name">securities</div><div class="st-desc">Stocks, ETFs, bonds — live price</div></div>
+        <div class="st-cols">
+          <div class="st-col"><span class="pk">PK</span><span class="col-name">security_id</span></div>
+          <div class="st-col"><span class="fk">FK</span><span class="col-name">asset_class_id · sector_id</span></div>
+          <div class="st-col"><span style="width:18px"></span><span class="col-name">ticker · current_price</span></div>
+          <div class="st-col"><span style="width:18px"></span><span class="col-name">dividend_yield · expense_ratio</span></div>
+        </div>
+      </div>
+      <div class="schema-table" style="--tc:#c8622a">
+        <div class="st-head"><div class="st-name">transactions</div><div class="st-desc">Immutable BUY / SELL log</div></div>
+        <div class="st-cols">
+          <div class="st-col"><span class="pk">PK</span><span class="col-name">transaction_id</span></div>
+          <div class="st-col"><span class="fk">FK</span><span class="col-name">portfolio_id · security_id</span></div>
+          <div class="st-col"><span style="width:18px"></span><span class="col-name">type · qty · price · date</span></div>
+        </div>
+      </div>
+      <div class="schema-table" style="--tc:#c8622a">
+        <div class="st-head"><div class="st-name">portfolio_holdings</div><div class="st-desc">Current positions — trigger-maintained</div></div>
+        <div class="st-cols">
+          <div class="st-col"><span class="pk">PK</span><span class="col-name">holding_id</span></div>
+          <div class="st-col"><span class="fk">FK</span><span class="col-name">portfolio_id · security_id</span></div>
+          <div class="st-col"><span style="width:18px"></span><span class="col-name">avg_cost · current_value</span></div>
+          <div class="st-col"><span style="width:18px"></span><span class="col-name">unrealized_gain_loss_pct</span></div>
+        </div>
+      </div>
+      <div class="schema-table" style="--tc:#4a5c75">
+        <div class="st-head"><div class="st-name">dividends</div><div class="st-desc">Income tracking — separate from transactions</div></div>
+        <div class="st-cols">
+          <div class="st-col"><span class="pk">PK</span><span class="col-name">dividend_id</span></div>
+          <div class="st-col"><span class="fk">FK</span><span class="col-name">portfolio_id · security_id</span></div>
+          <div class="st-col"><span style="width:18px"></span><span class="col-name">total_dividend · reinvested</span></div>
+        </div>
+      </div>
+      <div class="schema-table" style="--tc:#4a5c75">
+        <div class="st-head"><div class="st-name">portfolio_performance</div><div class="st-desc">Daily snapshots for time-series analytics</div></div>
+        <div class="st-cols">
+          <div class="st-col"><span class="pk">PK</span><span class="col-name">performance_id</span></div>
+          <div class="st-col"><span class="fk">FK</span><span class="col-name">portfolio_id</span></div>
+          <div class="st-col"><span style="width:18px"></span><span class="col-name">total_value · total_return_pct</span></div>
+          <div class="st-col"><span style="width:18px"></span><span class="col-name">day_change · day_change_pct</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout-box gold">
+      <div class="cb-icon">NOTE</div>
+      <div class="cb-body">
+        <h4>Design decision — event sourcing pattern</h4>
+        <p>Separating <code>transactions</code> (immutable log) from <code>portfolio_holdings</code> (derived state) is intentional. Holdings can always be reconstructed by replaying the transaction log from scratch. This gives a full audit trail and lets you query portfolio state at any historical date — which powers the timelapse you see on the left.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SECTION 4: STORED PROCEDURES ── -->
+  <div class="arch-section">
+    <div class="arch-section-hdr">
+      <span class="arch-section-num">04</span>
+      <h2>Stored Procedures, Functions &amp; Trigger</h2>
+    </div>
+    <div class="arch-divider"></div>
+
+    <div class="proc-grid">
+
+      <div class="proc-card" style="--pc:#ff4d6a" onclick="toggleProc(this)">
+        <div class="pc-header">
+          <div>
+            <div class="pc-type">TRIGGER — Auto-fires</div>
+            <div class="pc-name">trg_update_holdings</div>
+            <div class="pc-desc">Fires AFTER INSERT on transactions. Recalculates avg cost, current value, unrealized P&amp;L for every trade automatically.</div>
+          </div>
+          <div class="pc-toggle">&#9660;</div>
+        </div>
+        <div class="pc-body">
+          <p>The most critical piece of automation in the system. Handles both BUY logic (weighted average cost recalculation) and SELL logic (reduces quantity, removes the row if quantity drops to zero). Uses the INSERTED virtual table to access the new row's values.</p>
+          <span class="highlight-pill">AFTER INSERT</span>
+          <span class="highlight-pill">INSERTED table</span>
+          <span class="highlight-pill">Weighted avg cost</span>
+          <span class="highlight-pill">Auto-cleanup on zero qty</span>
+        </div>
+      </div>
+
+      <div class="proc-card" style="--pc:#3d8ef0" onclick="toggleProc(this)">
+        <div class="pc-header">
+          <div>
+            <div class="pc-type">PROCEDURE</div>
+            <div class="pc-name">get_portfolio_dashboard</div>
+            <div class="pc-desc">Returns the complete portfolio summary for a user in a single call. Uses 5 CTEs with window functions.</div>
+          </div>
+          <div class="pc-toggle">&#9660;</div>
+        </div>
+        <div class="pc-body">
+          <p>Five CTEs joined in a final SELECT: portfolio totals, top holding by value, best performer by return, worst performer, and YTD dividend income. This avoids 5 separate queries from the application layer — one database round trip returns everything the dashboard needs.</p>
+          <span class="highlight-pill">5 CTEs</span>
+          <span class="highlight-pill">ROW_NUMBER() OVER PARTITION</span>
+          <span class="highlight-pill">Window aggregation</span>
+          <span class="highlight-pill">LEFT JOIN all CTEs</span>
+        </div>
+      </div>
+
+      <div class="proc-card" style="--pc:#00c896" onclick="toggleProc(this)">
+        <div class="pc-header">
+          <div>
+            <div class="pc-type">PROCEDURE</div>
+            <div class="pc-name">get_portfolio_allocation</div>
+            <div class="pc-desc">Calculates percentage weight of each asset class using a window function partition sum.</div>
+          </div>
+          <div class="pc-toggle">&#9660;</div>
+        </div>
+        <div class="pc-body">
+          <p>Uses <code style="font-family:var(--mono);font-size:11px;background:rgba(0,0,0,0.3);padding:1px 5px;border-radius:3px;">SUM(current_value) / SUM(SUM(current_value)) OVER ()</code> — a double aggregation window function — to compute each asset class's share of total portfolio value in a single pass. NULLIF guards against divide-by-zero on empty portfolios.</p>
+          <span class="highlight-pill">Double aggregate window fn</span>
+          <span class="highlight-pill">NULLIF divide guard</span>
+          <span class="highlight-pill">GROUP BY asset class</span>
+        </div>
+      </div>
+
+      <div class="proc-card" style="--pc:#00c896" onclick="toggleProc(this)">
+        <div class="pc-header">
+          <div>
+            <div class="pc-type">PROCEDURE</div>
+            <div class="pc-name">suggest_rebalancing</div>
+            <div class="pc-desc">Compares current vs. target allocation. Outputs BUY / SELL / HOLD with exact dollar amount to move.</div>
+          </div>
+          <div class="pc-toggle">&#9660;</div>
+        </div>
+        <div class="pc-body">
+          <p>Fully parameterized — target percentages are stored procedure parameters with defaults (60% equity / 40% bonds). Uses a CASE WHEN expression to generate the action recommendation and ABS() to calculate the unsigned dollar amount to adjust. Works for any investor with any strategy.</p>
+          <span class="highlight-pill">@target_equity_pct param</span>
+          <span class="highlight-pill">CASE WHEN deviation</span>
+          <span class="highlight-pill">ABS() dollar calc</span>
+        </div>
+      </div>
+
+      <div class="proc-card" style="--pc:#f0a500" onclick="toggleProc(this)">
+        <div class="pc-header">
+          <div>
+            <div class="pc-type">SCALAR FUNCTION</div>
+            <div class="pc-name">calculate_sharpe_ratio</div>
+            <div class="pc-desc">Returns the risk-adjusted return. Annualizes daily returns using 252 trading days. Accepts a configurable risk-free rate.</div>
+          </div>
+          <div class="pc-toggle">&#9660;</div>
+        </div>
+        <div class="pc-body">
+          <p>Reads from the portfolio_performance history table. Calculates AVG and STDEV of daily return percentages, then annualizes both by multiplying by 252 and SQRT(252) respectively. The Sharpe formula: (annualized_return - risk_free_rate) / annualized_volatility. A ratio above 1.0 is considered healthy.</p>
+          <span class="highlight-pill">AVG · STDEV</span>
+          <span class="highlight-pill">SQRT(252) annualization</span>
+          <span class="highlight-pill">Configurable risk-free rate</span>
+        </div>
+      </div>
+
+      <div class="proc-card" style="--pc:#f0a500" onclick="toggleProc(this)">
+        <div class="pc-header">
+          <div>
+            <div class="pc-type">TABLE-VALUED FUNCTION</div>
+            <div class="pc-name">calculate_realized_gain</div>
+            <div class="pc-desc">Returns cost basis, proceeds, realized gain, and return % for a completed sale position.</div>
+          </div>
+          <div class="pc-toggle">&#9660;</div>
+        </div>
+        <div class="pc-body">
+          <p>Takes portfolio_id, security_id, sell quantity, and sell price as parameters. Looks up the average cost basis from portfolio_holdings and computes: cost basis (avg_cost × qty), proceeds (sell_price × qty), realized gain (proceeds − cost), and return % — returned as a table row, joinable in any larger query.</p>
+          <span class="highlight-pill">RETURNS TABLE</span>
+          <span class="highlight-pill">Avg cost lookup</span>
+          <span class="highlight-pill">Joinable output</span>
+        </div>
+      </div>
+
+      <div class="proc-card" style="--pc:#3d8ef0" onclick="toggleProc(this)">
+        <div class="pc-header">
+          <div>
+            <div class="pc-type">PROCEDURE</div>
+            <div class="pc-name">get_top_performers</div>
+            <div class="pc-desc">Returns top N securities ranked by unrealized return % across all portfolios. N is a parameter.</div>
+          </div>
+          <div class="pc-toggle">&#9660;</div>
+        </div>
+        <div class="pc-body">
+          <p>Uses TOP(@limit) with a variable — SQL Server supports this directly. Averages the unrealized gain % across all portfolios where the same security appears (useful when a stock is held in both a Taxable and an IRA account). Ordered by AVG(unrealized_gain_loss_pct) DESC.</p>
+          <span class="highlight-pill">TOP(@limit) variable</span>
+          <span class="highlight-pill">AVG across portfolios</span>
+          <span class="highlight-pill">GROUP BY security</span>
+        </div>
+      </div>
+
+      <div class="proc-card" style="--pc:#3d8ef0" onclick="toggleProc(this)">
+        <div class="pc-header">
+          <div>
+            <div class="pc-type">PROCEDURE</div>
+            <div class="pc-name">calculate_portfolio_metrics</div>
+            <div class="pc-desc">Returns annualized return, volatility, best/worst single day, and Sharpe ratio from daily return history.</div>
+          </div>
+          <div class="pc-toggle">&#9660;</div>
+        </div>
+        <div class="pc-body">
+          <p>All computed in a single SELECT from portfolio_performance. Uses AVG, STDEV, MIN, MAX in one pass. Annualizes using the standard 252 trading day multiplier. This is what powers the risk metrics view on the frontend — one stored procedure call returns every number the metrics row needs.</p>
+          <span class="highlight-pill">AVG · STDEV · MIN · MAX</span>
+          <span class="highlight-pill">252-day annualization</span>
+          <span class="highlight-pill">Single SELECT pass</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="callout-box green">
+      <div class="cb-icon">PERF</div>
+      <div class="cb-body">
+        <h4>Performance — 8 indexes on the schema</h4>
+        <p>I added targeted indexes on the most queried columns: <code>IX_transactions_portfolio</code>, <code>IX_holdings_portfolio</code>, <code>IX_performance_portfolio_date</code>, <code>IX_securities_ticker</code> and more. The compound index on (portfolio_id, valuation_date) is particularly important for the time-series queries that power the timelapse playback — without it, every scrub position would trigger a full table scan.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SECTION 5: KEY DECISIONS ── -->
+  <div class="arch-section">
+    <div class="arch-section-hdr">
+      <span class="arch-section-num">05</span>
+      <h2>Key Design Decisions to Mention in the Interview</h2>
+    </div>
+    <div class="arch-divider"></div>
+
+    <div class="two-col">
+      <div>
+        <div class="callout-box blue" style="margin-top:0; margin-bottom:14px;">
+          <div class="cb-icon">01</div>
+          <div class="cb-body">
+            <h4>DECIMAL over FLOAT for all money</h4>
+            <p>DECIMAL(15,4) for prices, DECIMAL(15,2) for dollar amounts. FLOAT uses binary floating-point arithmetic which causes rounding errors on financial data. This is a common interview trap question.</p>
+          </div>
+        </div>
+        <div class="callout-box blue" style="margin-top:0; margin-bottom:14px;">
+          <div class="cb-icon">02</div>
+          <div class="cb-body">
+            <h4>NULLIF to guard every division</h4>
+            <p>Every percentage calculation uses <code>/ NULLIF(denominator, 0)</code>. This returns NULL instead of a divide-by-zero error when a portfolio is empty or a cost basis is zero — the UI handles NULL gracefully.</p>
+          </div>
+        </div>
+        <div class="callout-box blue" style="margin-top:0;">
+          <div class="cb-icon">03</div>
+          <div class="cb-body">
+            <h4>ON DELETE CASCADE on FK constraints</h4>
+            <p>Deleting a portfolio automatically cascades to transactions, holdings, dividends, and performance records. No orphaned rows, no application-level cleanup code needed.</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="callout-box gold" style="margin-top:0; margin-bottom:14px;">
+          <div class="cb-icon">04</div>
+          <div class="cb-body">
+            <h4>Denormalised holdings table is intentional</h4>
+            <p>portfolio_holdings stores computed values (current_value, unrealized_gain_loss) that could be derived from other tables. I kept it denormalised because it's the most-read table in the system. The trigger maintains consistency automatically.</p>
+          </div>
+        </div>
+        <div class="callout-box gold" style="margin-top:0; margin-bottom:14px;">
+          <div class="cb-icon">05</div>
+          <div class="cb-body">
+            <h4>INT IDENTITY(1,1) for all primary keys</h4>
+            <p>SQL Server's native auto-increment. No need for sequences or triggers to generate IDs. Chosen over UNIQUEIDENTIFIER (UUID) because these IDs are used in JOINs frequently — integers join significantly faster than GUIDs.</p>
+          </div>
+        </div>
+        <div class="callout-box gold" style="margin-top:0;">
+          <div class="cb-icon">06</div>
+          <div class="cb-body">
+            <h4>Business logic belongs in the database</h4>
+            <p>The trigger and all stored procedures enforce correctness at the data layer. Even if someone inserts transactions directly via SSMS, the trigger fires and holdings stay accurate. Logic in the application layer can be bypassed — database logic cannot.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SECTION 6: STACK ── -->
+  <div class="arch-section" style="margin-bottom:0;">
+    <div class="arch-section-hdr">
+      <span class="arch-section-num">06</span>
+      <h2>Full Stack Summary</h2>
+    </div>
+    <div class="arch-divider"></div>
+    <div style="display:flex; flex-wrap:wrap; gap:10px;">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 20px;display:flex;flex-direction:column;gap:4px;min-width:160px;">
+        <div style="font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;">Database</div>
+        <div style="font-family:var(--mono);font-size:13px;font-weight:700;color:var(--amber);">SQL Server</div>
+        <div style="font-size:11px;color:var(--text3);">9 tables · 8 indexes</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 20px;display:flex;flex-direction:column;gap:4px;min-width:160px;">
+        <div style="font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;">Query Language</div>
+        <div style="font-family:var(--mono);font-size:13px;font-weight:700;color:var(--blue);">T-SQL</div>
+        <div style="font-size:11px;color:var(--text3);">CTEs · window fns · triggers</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 20px;display:flex;flex-direction:column;gap:4px;min-width:160px;">
+        <div style="font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;">Application</div>
+        <div style="font-family:var(--mono);font-size:13px;font-weight:700;color:var(--green);">Python / Flask</div>
+        <div style="font-size:11px;color:var(--text3);">pyodbc · SQLAlchemy</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 20px;display:flex;flex-direction:column;gap:4px;min-width:160px;">
+        <div style="font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;">Frontend</div>
+        <div style="font-family:var(--mono);font-size:13px;font-weight:700;color:var(--text);">HTML · CSS · JS</div>
+        <div style="font-size:11px;color:var(--text3);">Canvas API · no frameworks</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 20px;display:flex;flex-direction:column;gap:4px;min-width:160px;">
+        <div style="font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;">Client Tool</div>
+        <div style="font-family:var(--mono);font-size:13px;font-weight:700;color:var(--text);">SSMS / Azure DS</div>
+        <div style="font-size:11px;color:var(--text3);">Schema · execution · tuning</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /arch-page -->
+</div><!-- /view-arch -->
+
+<div class="notif" id="notif"></div>
+
+<script>
+// ════════════════════════════════════════════════════════
+// STOCK DATA GENERATOR
+// ════════════════════════════════════════════════════════
+
+const STOCKS = {
+  AAPL:  { name: 'Apple Inc.',         base: 145, vol: 0.012, trend: 0.00045, color: '#3d8ef0' },
+  MSFT:  { name: 'Microsoft Corp.',    base: 255, vol: 0.011, trend: 0.00055, color: '#00c896' },
+  NVDA:  { name: 'NVIDIA Corp.',       base: 155, vol: 0.022, trend: 0.00130, color: '#f0a500' },
+  GOOGL: { name: 'Alphabet Inc.',      base: 98,  vol: 0.013, trend: 0.00042, color: '#ff6b8a' },
+  AMZN:  { name: 'Amazon.com Inc.',    base: 102, vol: 0.015, trend: 0.00060, color: '#a78bfa' },
+  TSLA:  { name: 'Tesla Inc.',         base: 180, vol: 0.030, trend: 0.00020, color: '#e74c3c' },
+  META:  { name: 'Meta Platforms',     base: 140, vol: 0.018, trend: 0.00090, color: '#3b82f6' },
+  JPM:   { name: 'JPMorgan Chase',     base: 140, vol: 0.010, trend: 0.00030, color: '#10b981' },
+  V:     { name: 'Visa Inc.',          base: 220, vol: 0.008, trend: 0.00025, color: '#f59e0b' },
+  BRK:   { name: 'Berkshire Hathaway', base: 310, vol: 0.007, trend: 0.00020, color: '#8b5cf6' },
+};
+
+// Generate 2 years of daily price data
+function generatePriceHistory(ticker) {
+  const s = STOCKS[ticker];
+  const days = 504; // ~2 trading years
+  const prices = [];
+  let price = s.base;
+  let seed = ticker.charCodeAt(0) * 137 + ticker.charCodeAt(1) * 31;
+
+  function rand() {
+    seed = (seed * 1664525 + 1013904223) & 0xffffffff;
+    return ((seed >>> 0) / 0xffffffff) - 0.5;
+  }
+
+  // Add some market regime changes
+  const regimes = [
+    { start: 0,   end: 60,  mult: 1.0 },
+    { start: 60,  end: 120, mult: -1.5 }, // drawdown
+    { start: 120, end: 200, mult: 1.2 },
+    { start: 200, end: 260, mult: 0.3 },
+    { start: 260, end: 350, mult: 1.8 },
+    { start: 350, end: 400, mult: -0.8 },
+    { start: 400, end: 504, mult: 2.0 },
+  ];
+
+  for (let i = 0; i < days; i++) {
+    const regime = regimes.find(r => i >= r.start && i < r.end) || { mult: 1.0 };
+    const dailyReturn = s.trend * regime.mult + s.vol * rand() * 2;
+    price = price * (1 + dailyReturn);
+    // Clamp to reasonable bounds
+    price = Math.max(s.base * 0.3, Math.min(s.base * 5, price));
+    prices.push(+price.toFixed(2));
+  }
+  return prices;
+}
+
+// Generate trading dates starting Jan 2, 2023
+function generateDates(count) {
+  const dates = [];
+  let d = new Date('2023-01-02');
+  while (dates.length < count) {
+    const dow = d.getDay();
+    if (dow !== 0 && dow !== 6) dates.push(new Date(d));
+    d.setDate(d.getDate() + 1);
+  }
+  return dates;
+}
+
+const TOTAL_DAYS = 504;
+const ALL_DATES = generateDates(TOTAL_DAYS);
+const PRICE_DATA = {};
+Object.keys(STOCKS).forEach(t => { PRICE_DATA[t] = generatePriceHistory(t); });
+
+// ════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════
+
+let holdings = [];    // { ticker, shares, buyPrice, buyDay }
+let currentDay = 0;   // 0-indexed into ALL_DATES
+let activeTicker = null;
+let currentRange = '1M';
+let isPlaying = false;
+let playInterval = null;
+let isDragging = false;
+let mouseX = -1;
+
+const RANGES = { '1M': 21, '3M': 63, '6M': 126, '1Y': 252, 'ALL': TOTAL_DAYS };
+
+// ════════════════════════════════════════════════════════
+// CANVAS CHART
+// ════════════════════════════════════════════════════════
+
+const canvas = document.getElementById('mainChart');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+  const wrap = canvas.parentElement;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = wrap.clientWidth * dpr;
+  canvas.height = wrap.clientHeight * dpr;
+  ctx.scale(dpr, dpr);
+  canvas.style.width = wrap.clientWidth + 'px';
+  canvas.style.height = wrap.clientHeight + 'px';
+  drawChart();
+}
+
+function getChartDimensions() {
+  const wrap = canvas.parentElement;
+  return { w: wrap.clientWidth, h: wrap.clientHeight };
+}
+
+function getVisibleData() {
+  if (!activeTicker) return { prices: [], dates: [], startIdx: 0 };
+  const rangeLen = RANGES[currentRange];
+  const endIdx = Math.min(currentDay + 1, TOTAL_DAYS);
+  const startIdx = Math.max(0, endIdx - rangeLen);
+  const prices = PRICE_DATA[activeTicker].slice(startIdx, endIdx);
+  const dates = ALL_DATES.slice(startIdx, endIdx);
+  // Also show portfolio value
+  const portValues = [];
+  for (let i = startIdx; i < endIdx; i++) {
+    portValues.push(getPortfolioValueAtDay(i));
+  }
+  return { prices, dates, startIdx, portValues };
+}
+
+function getPortfolioValueAtDay(dayIdx) {
+  let val = 0;
+  holdings.forEach(h => {
+    if (h.buyDay <= dayIdx) {
+      const price = PRICE_DATA[h.ticker][dayIdx] || 0;
+      val += price * h.shares;
+    }
+  });
+  return val;
+}
+
+function drawChart() {
+  const { w, h } = getChartDimensions();
+  ctx.clearRect(0, 0, w, h);
+
+  if (!activeTicker) {
+    // placeholder
+    ctx.fillStyle = '#1e1e1e';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#4a5c75';
+    ctx.font = '500 14px Outfit, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Select a holding to view chart', w / 2, h / 2);
+    return;
+  }
+
+  const { prices, dates, portValues } = getVisibleData();
+  if (prices.length < 2) return;
+
+  const PAD = { top: 16, right: 60, bottom: 32, left: 60 };
+  const cw = w - PAD.left - PAD.right;
+  const ch = h - PAD.top - PAD.bottom;
+
+  // Price range
+  const allVals = [...prices];
+  if (holdings.length > 0) portValues.forEach(v => { if (v > 0) allVals.push(v); });
+  const minV = Math.min(...allVals) * 0.985;
+  const maxV = Math.max(...allVals) * 1.015;
+  const vRange = maxV - minV || 1;
+
+  const toX = i => PAD.left + (i / (prices.length - 1)) * cw;
+  const toY = v => PAD.top + (1 - (v - minV) / vRange) * ch;
+
+  // Background grid
+  ctx.strokeStyle = '#1e1e1e';
+  ctx.lineWidth = 1;
+  const yTicks = 5;
+  for (let i = 0; i <= yTicks; i++) {
+    const y = PAD.top + (i / yTicks) * ch;
+    ctx.beginPath();
+    ctx.moveTo(PAD.left, y);
+    ctx.lineTo(w - PAD.right, y);
+    ctx.stroke();
+    const val = maxV - (i / yTicks) * vRange;
+    ctx.fillStyle = '#4a5c75';
+    ctx.font = '10px JetBrains Mono, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText('$' + val.toFixed(0), PAD.left - 6, y + 4);
+  }
+
+  // X-axis dates
+  ctx.textAlign = 'center';
+  const step = Math.max(1, Math.floor(prices.length / 5));
+  for (let i = 0; i < prices.length; i += step) {
+    const x = toX(i);
+    const d = dates[i];
+    if (!d) continue;
+    const label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    ctx.fillStyle = '#4a5c75';
+    ctx.font = '10px JetBrains Mono, monospace';
+    ctx.fillText(label, x, h - PAD.bottom + 14);
+  }
+
+  // Portfolio value line (gold)
+  if (holdings.length > 0) {
+    const portPrices = portValues.filter(v => v > 0);
+    if (portPrices.length > 1) {
+      const portMax = Math.max(...portValues.filter(v=>v>0));
+      if (portMax > 0) {
+        ctx.beginPath();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        let started = false;
+        for (let i = 0; i < portValues.length; i++) {
+          if (portValues[i] === 0) continue;
+          const x = toX(i);
+          const y = toY(portValues[i]);
+          if (!started) { ctx.moveTo(x, y); started = true; }
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+  }
+
+  // Price area fill
+  const isUp = prices[prices.length - 1] >= prices[0];
+  const fillColor = isUp ? 'rgba(0,200,150,0.06)' : 'rgba(255,77,106,0.06)';
+  const lineColor = isUp ? '#4ade80' : '#f87171';
+
+  ctx.beginPath();
+  for (let i = 0; i < prices.length; i++) {
+    const x = toX(i), y = toY(prices[i]);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  // Fill to bottom
+  const lastX = toX(prices.length - 1);
+  const bottomY = PAD.top + ch;
+  ctx.lineTo(lastX, bottomY);
+  ctx.lineTo(PAD.left, bottomY);
+  ctx.closePath();
+  ctx.fillStyle = fillColor;
+  ctx.fill();
+
+  // Price line
+  ctx.beginPath();
+  ctx.strokeStyle = lineColor;
+  ctx.lineWidth = 2;
+  for (let i = 0; i < prices.length; i++) {
+    const x = toX(i), y = toY(prices[i]);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // Current day marker
+  const lastI = prices.length - 1;
+  const cx2 = toX(lastI), cy2 = toY(prices[lastI]);
+  ctx.beginPath();
+  ctx.arc(cx2, cy2, 4, 0, Math.PI * 2);
+  ctx.fillStyle = lineColor;
+  ctx.fill();
+
+  // Hover crosshair
+  if (mouseX >= 0 && mouseX >= PAD.left && mouseX <= w - PAD.right) {
+    const idx = Math.round(((mouseX - PAD.left) / cw) * (prices.length - 1));
+    if (idx >= 0 && idx < prices.length) {
+      const hx = toX(idx), hy = toY(prices[idx]);
+      ctx.beginPath();
+      ctx.strokeStyle = '#272727';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
+      ctx.moveTo(hx, PAD.top);
+      ctx.lineTo(hx, PAD.top + ch);
+      ctx.moveTo(PAD.left, hy);
+      ctx.lineTo(PAD.left + cw, hy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.arc(hx, hy, 4, 0, Math.PI * 2);
+      ctx.fillStyle = lineColor;
+      ctx.fill();
+      ctx.strokeStyle = '#080b10';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Tooltip
+      const tooltip = document.getElementById('tooltip');
+      const d = dates[idx];
+      const dateStr = d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+      const chgPct = idx > 0 ? ((prices[idx] - prices[idx - 1]) / prices[idx - 1] * 100) : 0;
+      document.getElementById('tt-date').textContent = dateStr;
+      document.getElementById('tt-price').textContent = '$' + prices[idx].toFixed(2);
+      const chgEl = document.getElementById('tt-chg');
+      chgEl.textContent = (chgPct >= 0 ? '+' : '') + chgPct.toFixed(2) + '%';
+      chgEl.style.color = chgPct >= 0 ? '#00c896' : '#ff4d6a';
+      tooltip.classList.add('visible');
+
+      const rect = canvas.parentElement.getBoundingClientRect();
+      let tx = hx + 14;
+      if (hx + 120 > cw) tx = hx - 120;
+      tooltip.style.left = tx + 'px';
+      tooltip.style.top = (hy - 30) + 'px';
+    }
+  } else {
+    document.getElementById('tooltip').classList.remove('visible');
+  }
+}
+
+// Mouse events on canvas
+canvas.addEventListener('mousemove', e => {
+  const rect = canvas.getBoundingClientRect();
+  mouseX = e.clientX - rect.left;
+  drawChart();
+});
+canvas.addEventListener('mouseleave', () => {
+  mouseX = -1;
+  document.getElementById('tooltip').classList.remove('visible');
+  drawChart();
+});
+
+// ════════════════════════════════════════════════════════
+// TIMELAPSE / PLAYBACK
+// ════════════════════════════════════════════════════════
+
+function formatDate(d) {
+  return d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+}
+
+function setDay(idx) {
+  currentDay = Math.max(0, Math.min(TOTAL_DAYS - 1, idx));
+  const pct = currentDay / (TOTAL_DAYS - 1) * 100;
+  document.getElementById('tlSlider').value = pct;
+  document.getElementById('tlFill').style.width = pct + '%';
+  document.getElementById('tlThumb').style.left = pct + '%';
+  const d = ALL_DATES[currentDay];
+  const ds = formatDate(d);
+  document.getElementById('tlDateDisplay').textContent = ds;
+  document.getElementById('topDate').textContent = ds;
+  updateAll();
+}
+
+document.getElementById('tlSlider').addEventListener('input', e => {
+  const pct = +e.target.value;
+  const idx = Math.round(pct / 100 * (TOTAL_DAYS - 1));
+  setDay(idx);
+});
+
+function togglePlay() {
+  if (isPlaying) {
+    pausePlayback();
+  } else {
+    startPlayback();
+  }
+}
+
+function startPlayback() {
+  if (currentDay >= TOTAL_DAYS - 1) currentDay = 0;
+  isPlaying = true;
+  document.getElementById('playBtn').innerHTML = '&#9646;&#9646;';
+  document.getElementById('playBtn').classList.add('active-btn');
+  const speed = +document.getElementById('speedSelect').value;
+  playInterval = setInterval(() => {
+    if (currentDay >= TOTAL_DAYS - 1) {
+      pausePlayback();
+      return;
+    }
+    setDay(currentDay + 1);
+  }, speed);
+}
+
+function pausePlayback() {
+  isPlaying = false;
+  clearInterval(playInterval);
+  document.getElementById('playBtn').innerHTML = '&#9654;';
+  document.getElementById('playBtn').classList.remove('active-btn');
+}
+
+function resetPlayback() {
+  pausePlayback();
+  setDay(0);
+}
+
+function stepFrame(n) {
+  pausePlayback();
+  setDay(currentDay + n);
+}
+
+document.getElementById('speedSelect').addEventListener('change', () => {
+  if (isPlaying) { pausePlayback(); startPlayback(); }
+});
+
+// Build axis labels
+function buildAxis() {
+  const ax = document.getElementById('tlAxis');
+  ax.innerHTML = '';
+  // Show 5 date labels
+  const points = [0, 0.25, 0.5, 0.75, 1];
+  points.forEach(p => {
+    const idx = Math.round(p * (TOTAL_DAYS - 1));
+    const d = ALL_DATES[idx];
+    const span = document.createElement('span');
+    span.textContent = d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+    ax.appendChild(span);
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// PORTFOLIO / HOLDINGS
+// ════════════════════════════════════════════════════════
+
+function addHolding() {
+  const ticker = document.getElementById('stockSelect').value;
+  const shares = parseFloat(document.getElementById('sharesInput').value);
+  const buyPriceInput = parseFloat(document.getElementById('buyPriceInput').value);
+
+  if (!shares || shares <= 0) { showNotif('Enter a valid share count', 'red'); return; }
+
+  // Use current day's price if no buy price given
+  const buyPrice = isNaN(buyPriceInput) ? PRICE_DATA[ticker][currentDay] : buyPriceInput;
+  const buyDay = currentDay;
+
+  // Check if already have this ticker
+  const existing = holdings.find(h => h.ticker === ticker);
+  if (existing) {
+    // Average cost basis
+    const totalCost = existing.buyPrice * existing.shares + buyPrice * shares;
+    const totalShares = existing.shares + shares;
+    existing.buyPrice = totalCost / totalShares;
+    existing.shares = totalShares;
+    existing.buyDay = Math.min(existing.buyDay, buyDay);
+    showNotif(`Added ${shares} more ${ticker}`, 'green');
+  } else {
+    holdings.push({ ticker, shares, buyPrice, buyDay });
+    showNotif(`Added ${shares} shares of ${ticker}`, 'green');
+  }
+
+  // Auto-select if first
+  if (!activeTicker) activeTicker = ticker;
+
+  document.getElementById('buyPriceInput').value = '';
+  renderHoldings();
+  updateAll();
+  drawChart();
+}
+
+function removeHolding(ticker) {
+  holdings = holdings.filter(h => h.ticker !== ticker);
+  if (activeTicker === ticker) {
+    activeTicker = holdings.length > 0 ? holdings[0].ticker : null;
+  }
+  renderHoldings();
+  updateAll();
+  drawChart();
+  showNotif(`Removed ${ticker}`, 'red');
+}
+
+function selectHolding(ticker) {
+  activeTicker = ticker;
+  document.querySelectorAll('.holding-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.ticker === ticker);
+  });
+  updateChartHeader();
+  drawChart();
+}
+
+function renderHoldings() {
+  const list = document.getElementById('holdingsList');
+  if (holdings.length === 0) {
+    list.innerHTML = '<div class="empty-holdings">No positions yet.<br>Add a stock above to get started.</div>';
+    return;
+  }
+  list.innerHTML = '';
+  holdings.forEach(h => {
+    const currentPrice = PRICE_DATA[h.ticker][currentDay];
+    const currentVal = currentPrice * h.shares;
+    const costBasis = h.buyPrice * h.shares;
+    const pnl = currentVal - costBasis;
+    const pnlPct = ((pnl / costBasis) * 100);
+    const isPos = pnl >= 0;
+
+    const item = document.createElement('div');
+    item.className = 'holding-item' + (activeTicker === h.ticker ? ' active' : '');
+    item.dataset.ticker = h.ticker;
+    item.onclick = () => selectHolding(h.ticker);
+
+    item.innerHTML = `
+      <div class="hi-left">
+        <div class="hi-ticker">${h.ticker}</div>
+        <div class="hi-name">${STOCKS[h.ticker].name}</div>
+        <div class="hi-shares">${h.shares.toFixed(2)} sh @ $${h.buyPrice.toFixed(2)}</div>
+      </div>
+      <div class="hi-right">
+        <div class="hi-val">$${currentVal.toFixed(2)}</div>
+        <div class="hi-pnl ${isPos ? 'pos' : 'neg'}">${isPos ? '+' : ''}$${pnl.toFixed(2)} (${isPos ? '+' : ''}${pnlPct.toFixed(2)}%)</div>
+      </div>
+      <button class="hi-remove" onclick="event.stopPropagation(); removeHolding('${h.ticker}')">&times;</button>
+    `;
+    list.appendChild(item);
+  });
+}
+
+function updateAll() {
+  renderHoldings();
+  updateSummary();
+  updateChartHeader();
+  updateMetrics();
+}
+
+function updateSummary() {
+  let totalVal = 0, totalCost = 0, bestPct = -Infinity, bestTicker = '--';
+  holdings.forEach(h => {
+    const price = PRICE_DATA[h.ticker][currentDay];
+    const val = price * h.shares;
+    const cost = h.buyPrice * h.shares;
+    totalVal += val;
+    totalCost += cost;
+    const pnlPct = (val - cost) / cost * 100;
+    if (pnlPct > bestPct) { bestPct = pnlPct; bestTicker = h.ticker; }
+  });
+  const pnl = totalVal - totalCost;
+  const pnlPct = totalCost > 0 ? pnl / totalCost * 100 : 0;
+
+  document.getElementById('totalValue').textContent = '$' + totalVal.toFixed(2);
+  document.getElementById('totalInvested').textContent = '$' + totalCost.toFixed(2);
+  document.getElementById('totalShares').textContent = holdings.length + ' position' + (holdings.length !== 1 ? 's' : '');
+
+  const pnlEl = document.getElementById('totalPnl');
+  pnlEl.textContent = (pnl >= 0 ? '+' : '') + '$' + Math.abs(pnl).toFixed(2);
+  pnlEl.className = 'sc-val ' + (pnl >= 0 ? 'pos' : 'neg');
+
+  const pnlPctEl = document.getElementById('totalPnlPct');
+  pnlPctEl.textContent = (pnlPct >= 0 ? '+' : '') + pnlPct.toFixed(2) + '%';
+
+  const bestEl = document.getElementById('bestHolder');
+  bestEl.textContent = bestTicker;
+  const bestPctEl = document.getElementById('bestPct');
+  if (bestTicker !== '--' && bestPct !== -Infinity) {
+    bestPctEl.textContent = (bestPct >= 0 ? '+' : '') + bestPct.toFixed(2) + '%';
+  } else {
+    bestPctEl.textContent = '--';
+  }
+}
+
+function updateChartHeader() {
+  if (!activeTicker) return;
+  const s = STOCKS[activeTicker];
+  const price = PRICE_DATA[activeTicker][currentDay];
+  const prevPrice = currentDay > 0 ? PRICE_DATA[activeTicker][currentDay - 1] : price;
+  const chg = price - prevPrice;
+  const chgPct = prevPrice > 0 ? chg / prevPrice * 100 : 0;
+  const isPos = chg >= 0;
+
+  document.getElementById('chartTicker').textContent = activeTicker;
+  document.getElementById('chartName').textContent = s.name;
+  document.getElementById('chartPrice').textContent = '$' + price.toFixed(2);
+
+  const chgEl = document.getElementById('chartChange');
+  chgEl.textContent = `${isPos ? '+' : ''}$${chg.toFixed(2)} (${isPos ? '+' : ''}${chgPct.toFixed(2)}%) today`;
+  chgEl.className = 'csi-change ' + (isPos ? 'pos' : 'neg');
+}
+
+function updateMetrics() {
+  if (!activeTicker) return;
+  const { prices } = getVisibleData();
+  if (prices.length === 0) return;
+  const open = prices[0];
+  const high = Math.max(...prices);
+  const low = Math.min(...prices);
+  const vol = Math.floor(Math.random() * 40 + 20) + 'M';
+
+  document.getElementById('mOpen').textContent = '$' + open.toFixed(2);
+  document.getElementById('mHigh').textContent = '$' + high.toFixed(2);
+  document.getElementById('mLow').textContent = '$' + low.toFixed(2);
+  document.getElementById('mVol').textContent = vol;
+}
+
+// ════════════════════════════════════════════════════════
+// VIEW SWITCHING — 2 tabs only: tracker | arch
+// ════════════════════════════════════════════════════════
+function switchView(view) {
+  const tracker = document.getElementById('view-tracker');
+  const arch    = document.getElementById('view-arch');
+  const tabT    = document.getElementById('tab-tracker');
+  const tabA    = document.getElementById('tab-arch');
+  const dateBar = document.getElementById('topbarDate');
+
+  if (view === 'tracker') {
+    tracker.style.display = 'flex';
+    arch.style.display    = 'none';
+    tabT.classList.add('active');
+    tabA.classList.remove('active');
+    dateBar.style.display = '';
+    setTimeout(resizeCanvas, 50);
+  } else {
+    tracker.style.display = 'none';
+    arch.style.display    = 'block';
+    tabT.classList.remove('active');
+    tabA.classList.add('active');
+    dateBar.style.display = 'none';
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// R STATS PANEL — toggle open/close
+// ════════════════════════════════════════════════════════
+let rPanelOpen = false;
+
+function toggleRPanel() {
+  const panel = document.getElementById('rPanel');
+  const btn   = document.getElementById('rStatsBtn');
+  rPanelOpen  = !rPanelOpen;
+  panel.classList.toggle('open', rPanelOpen);
+  btn.classList.toggle('active', rPanelOpen);
+  if (rPanelOpen) {
+    setTimeout(computeRStats, 60);
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// R STATS — PURE JS MIRRORS OF R FUNCTIONS
+// All formulas identical to their PerformanceAnalytics equivalents.
+// In production: Python calls `Rscript analysis.R` and returns
+// this same JSON. Here we compute in-browser for the demo.
+// ════════════════════════════════════════════════════════
+
+function rMean(arr)  { return arr.reduce((a,b)=>a+b,0)/arr.length; }
+
+function rSd(arr) {
+  const m = rMean(arr);
+  return Math.sqrt(arr.reduce((s,x)=>s+(x-m)**2,0)/(arr.length-1));
+}
+
+function rCor(a, b) {
+  const ma = rMean(a), mb = rMean(b), n = Math.min(a.length,b.length);
+  const num = a.slice(0,n).reduce((s,x,i)=>s+(x-ma)*(b[i]-mb),0);
+  const den = Math.sqrt(
+    a.slice(0,n).reduce((s,x)=>s+(x-ma)**2,0) *
+    b.slice(0,n).reduce((s,x)=>s+(x-mb)**2,0)
+  );
+  return den===0 ? 0 : num/den;
+}
+
+function rDailyReturns(prices) {
+  const r=[];
+  for(let i=1;i<prices.length;i++) r.push((prices[i]-prices[i-1])/prices[i-1]);
+  return r;
+}
+
+// Return.calculate(px, "discrete") * sqrt(252)
+function rAnnReturn(rets) { return rMean(rets)*252; }
+
+// StdDev.annualized(Ra, scale=252)
+function rAnnVol(rets) { return rSd(rets)*Math.sqrt(252); }
+
+// SharpeRatio(Ra, Rf=0.04/252, annualize=TRUE)
+function rSharpe(rets, rf=0.04/252) {
+  const excess = rets.map(r=>r-rf);
+  return (rMean(excess)/rSd(excess))*Math.sqrt(252);
+}
+
+// SortinoRatio(Ra, Rf=0.04/252)
+function rSortino(rets, rf=0.04/252) {
+  const downside = rets.filter(r=>r<rf);
+  if(!downside.length) return 0;
+  const dr = Math.sqrt(downside.reduce((s,r)=>s+(r-rf)**2,0)/rets.length)*Math.sqrt(252);
+  return dr===0 ? 0 : (rAnnReturn(rets)-rf*252)/dr;
+}
+
+// maxDrawdown(Ra)
+function rMaxDD(rets) {
+  let peak=-Infinity, mdd=0, cum=0;
+  for(const r of rets){ cum=(1+cum)*(1+r)-1; if(cum>peak) peak=cum; const dd=(peak-cum)/(1+peak); if(dd>mdd) mdd=dd; }
+  return mdd;
+}
+
+// CAPM.beta(Ra, Rb=SPY)
+function rBeta(ra, rb) {
+  const n=Math.min(ra.length,rb.length);
+  return rCor(ra.slice(-n),rb.slice(-n))*(rSd(ra.slice(-n))/rSd(rb.slice(-n)));
+}
+
+// rollapply(returns, 30, sd, align="right") * sqrt(252)
+function rRollingVol(rets, w=30) {
+  const out=[];
+  for(let i=w;i<=rets.length;i++) out.push(rSd(rets.slice(i-w,i))*Math.sqrt(252));
+  return out;
+}
+
+// ── Main computation ──────────────────────────────────
+function computeRStats() {
+  if(!holdings.length) return;
+
+  // Build portfolio daily returns from weighted prices
+  const portPrices=[];
+  for(let d=0;d<=currentDay;d++){
+    let v=0;
+    holdings.forEach(h=>{ if(h.buyDay<=d) v+=PRICE_DATA[h.ticker][d]*h.shares; });
+    portPrices.push(v);
+  }
+  const portRets = rDailyReturns(portPrices.filter(v=>v>0));
+  if(portRets.length<30) return;
+
+  const spyRets  = rDailyReturns(PRICE_DATA['SPY'].slice(0,currentDay+1));
+  const RF       = 0.04/252;
+  const fmt      = (v,d=2) => isFinite(v) ? v.toFixed(d) : '--';
+
+  // KPIs
+  const sharpe  = rSharpe(portRets, RF);
+  const ret     = rAnnReturn(portRets);
+  const vol     = rAnnVol(portRets);
+  const mdd     = rMaxDD(portRets);
+  const beta    = rBeta(portRets, spyRets);
+  const sortino = rSortino(portRets, RF);
+
+  document.getElementById('rpSharpe').textContent  = fmt(sharpe);
+  document.getElementById('rpReturn').textContent  = (ret*100).toFixed(1)+'%';
+  document.getElementById('rpVol').textContent     = (vol*100).toFixed(1)+'%';
+  document.getElementById('rpMdd').textContent     = (mdd*100).toFixed(1)+'%';
+  document.getElementById('rpBeta').textContent    = fmt(beta);
+  document.getElementById('rpSortino').textContent = fmt(sortino);
+
+  // Color Sharpe and Return
+  document.getElementById('rpSharpe').style.color =
+    sharpe>=1 ? '#4ade80' : sharpe>=0 ? '#fbbf24' : '#f87171';
+  document.getElementById('rpReturn').style.color =
+    ret>=0 ? '#4ade80' : '#f87171';
+
+  // Draw charts
+  const rollVol = rRollingVol(portRets, 30);
+  drawRpVolChart(rollVol);
+  drawRpDistChart(portRets);
+  buildRpCorrMatrix();
+}
+
+// ── Rolling vol mini-chart ─────────────────────────────
+function drawRpVolChart(rollVol) {
+  const canvas = document.getElementById('rpVolCanvas');
+  if(!canvas) return;
+  const W=canvas.offsetWidth||328, H=110, dpr=window.devicePixelRatio||1;
+  canvas.width=W*dpr; canvas.height=H*dpr; canvas.style.width=W+'px'; canvas.style.height=H+'px';
+  const c=canvas.getContext('2d'); c.scale(dpr,dpr); c.clearRect(0,0,W,H);
+
+  if(!rollVol.length) return;
+  const PAD={t:8,r:12,b:20,l:38};
+  const cw=W-PAD.l-PAD.r, ch=H-PAD.t-PAD.b;
+  const minV=0, maxV=Math.max(...rollVol)*1.1||0.5;
+  const toX=i=>PAD.l+(i/(rollVol.length-1))*cw;
+  const toY=v=>PAD.t+(1-(v-minV)/(maxV-minV))*ch;
+
+  // Grid
+  c.strokeStyle='#1e1e1e'; c.lineWidth=1;
+  [0.25,0.5,0.75,1].forEach(p=>{
+    const y=PAD.t+p*ch;
+    c.beginPath(); c.moveTo(PAD.l,y); c.lineTo(PAD.l+cw,y); c.stroke();
+    c.fillStyle='#555'; c.font='8px JetBrains Mono,monospace'; c.textAlign='right';
+    c.fillText(((maxV*(1-p))*100).toFixed(0)+'%',PAD.l-3,y+3);
+  });
+
+  // Area fill
+  c.beginPath();
+  rollVol.forEach((v,i)=>i===0?c.moveTo(toX(i),toY(v)):c.lineTo(toX(i),toY(v)));
+  c.lineTo(toX(rollVol.length-1),PAD.t+ch); c.lineTo(PAD.l,PAD.t+ch); c.closePath();
+  c.fillStyle='rgba(94,234,212,0.08)'; c.fill();
+
+  // Line
+  c.beginPath(); c.strokeStyle='#5eead4'; c.lineWidth=1.5;
+  rollVol.forEach((v,i)=>i===0?c.moveTo(toX(i),toY(v)):c.lineTo(toX(i),toY(v)));
+  c.stroke();
+
+  // X axis labels
+  const nLabels=4;
+  for(let i=0;i<nLabels;i++){
+    const idx=Math.round(i/(nLabels-1)*(rollVol.length-1));
+    const dayIdx=Math.min(currentDay,idx+30);
+    const d=ALL_DATES[dayIdx];
+    if(d){ c.fillStyle='#555'; c.font='8px JetBrains Mono,monospace'; c.textAlign='center';
+      c.fillText(d.toLocaleDateString('en-US',{month:'short',day:'numeric'}),toX(idx),H-4); }
+  }
+}
+
+// ── Return distribution mini-chart ─────────────────────
+function drawRpDistChart(rets) {
+  const canvas=document.getElementById('rpDistCanvas');
+  if(!canvas) return;
+  const W=canvas.offsetWidth||328, H=100, dpr=window.devicePixelRatio||1;
+  canvas.width=W*dpr; canvas.height=H*dpr; canvas.style.width=W+'px'; canvas.style.height=H+'px';
+  const c=canvas.getContext('2d'); c.scale(dpr,dpr); c.clearRect(0,0,W,H);
+
+  const PAD={t:8,r:12,b:18,l:12};
+  const cw=W-PAD.l-PAD.r, ch=H-PAD.t-PAD.b;
+  const BINS=24;
+  const minR=Math.min(...rets), maxR=Math.max(...rets);
+  const bw=(maxR-minR)/BINS;
+  const counts=new Array(BINS).fill(0);
+  rets.forEach(r=>{ const bi=Math.min(BINS-1,Math.floor((r-minR)/bw)); counts[bi]++; });
+  const maxC=Math.max(...counts);
+
+  // bars
+  counts.forEach((cnt,i)=>{
+    const x=PAD.l+(i/BINS)*cw;
+    const bpx=cw/BINS-1;
+    const h=(cnt/maxC)*ch;
+    const midR=minR+(i+0.5)*bw;
+    c.fillStyle=midR>=0?'rgba(74,222,128,0.45)':'rgba(248,113,113,0.45)';
+    c.fillRect(x,PAD.t+ch-h,bpx,h);
+  });
+
+  // Normal curve overlay (dnorm)
+  const m=rMean(rets), sd=rSd(rets);
+  const normMax=1/(sd*Math.sqrt(2*Math.PI));
+  c.beginPath(); c.strokeStyle='#5eead4'; c.lineWidth=1.5;
+  for(let i=0;i<=cw;i++){
+    const r=minR+(i/cw)*(maxR-minR);
+    const y=PAD.t+ch-(Math.exp(-0.5*((r-m)/sd)**2)/(sd*Math.sqrt(2*Math.PI))/normMax)*ch*0.9;
+    i===0?c.moveTo(PAD.l+i,y):c.lineTo(PAD.l+i,y);
+  }
+  c.stroke();
+
+  // zero line
+  const zx=PAD.l+((0-minR)/(maxR-minR))*cw;
+  c.strokeStyle='#2a2a2a'; c.lineWidth=1; c.setLineDash([2,2]);
+  c.beginPath(); c.moveTo(zx,PAD.t); c.lineTo(zx,PAD.t+ch); c.stroke();
+  c.setLineDash([]);
+}
+
+// ── Correlation matrix ─────────────────────────────────
+function buildRpCorrMatrix() {
+  const container=document.getElementById('rpCorrMatrix');
+  if(!container) return;
+  if(holdings.length<2){
+    container.innerHTML='<div style="padding:10px;font-family:var(--mono);font-size:10px;color:var(--text3);text-align:center">Add 2+ holdings</div>';
+    return;
+  }
+  const tickers=holdings.map(h=>h.ticker).slice(0,5);
+  const retData={};
+  tickers.forEach(t=>{ retData[t]=rDailyReturns(PRICE_DATA[t].slice(0,currentDay+1)); });
+  const n=tickers.length;
+  const cellSize=Math.max(32, Math.min(44, Math.floor((container.offsetWidth-20)/(n+1))));
+
+  let html=`<div style="display:grid;grid-template-columns:${cellSize}px repeat(${n},${cellSize}px);gap:2px;">`;
+  html+=`<div></div>`;
+  tickers.forEach(t=>html+=`<div class="rp-corr-lbl" style="height:${cellSize}px;font-size:8px;">${t}</div>`);
+
+  tickers.forEach((ti,i)=>{
+    html+=`<div class="rp-corr-lbl" style="height:${cellSize}px;font-size:8px;">${ti}</div>`;
+    tickers.forEach((tj,j)=>{
+      const corr=i===j?1:rCor(retData[ti].slice(-200),retData[tj].slice(-200));
+      const a=Math.abs(corr);
+      const isPos=corr>=0;
+      const bg=isPos?`rgba(94,234,212,${a*0.7+0.05})`:`rgba(248,113,113,${a*0.7+0.05})`;
+      const txtColor=a>0.5?'#f0f0f0':'#888';
+      html+=`<div class="rp-corr-cell" style="background:${bg};color:${txtColor};width:${cellSize}px;height:${cellSize}px;font-size:8px;">${corr.toFixed(2)}</div>`;
+    });
+  });
+  html+='</div>';
+  container.innerHTML=html;
+}
+
+// ── Code block accordion ───────────────────────────────
+function toggleCodeBlock(block) {
+  const isOpen=block.classList.contains('open');
+  document.querySelectorAll('.rp-code-block').forEach(b=>b.classList.remove('open'));
+  if(!isOpen) block.classList.add('open');
+}
+
+// ════════════════════════════════════════════════════════
+// PROCEDURE CARD TOGGLE
+// ════════════════════════════════════════════════════════
+function toggleProc(card) {
+  const isOpen = card.classList.contains('open');
+  document.querySelectorAll('.proc-card').forEach(c => c.classList.remove('open'));
+  if (!isOpen) card.classList.add('open');
+}
+
+function setRange(r) {
+  currentRange = r;
+  document.querySelectorAll('.range-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent === r);
+  });
+  updateMetrics();
+  drawChart();
+}
+
+// ════════════════════════════════════════════════════════
+// NOTIFICATIONS
+// ════════════════════════════════════════════════════════
+
+let notifTimeout;
+function showNotif(msg, type) {
+  const el = document.getElementById('notif');
+  el.textContent = msg;
+  el.className = 'notif show' + (type ? ' ' + type : '');
+  clearTimeout(notifTimeout);
+  notifTimeout = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// ════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════
+
+window.addEventListener('resize', resizeCanvas);
+buildAxis();
+setDay(0);
+resizeCanvas();
+
+// Pre-populate with a demo holding
+setTimeout(() => {
+  holdings.push({ ticker: 'AAPL', shares: 20, buyPrice: PRICE_DATA['AAPL'][0], buyDay: 0 });
+  holdings.push({ ticker: 'NVDA', shares: 10, buyPrice: PRICE_DATA['NVDA'][0], buyDay: 0 });
+  activeTicker = 'AAPL';
+  renderHoldings();
+  updateAll();
+  drawChart();
+}, 100);
+</script>
+</body>
+</html>
